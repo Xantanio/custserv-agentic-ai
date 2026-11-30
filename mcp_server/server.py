@@ -206,8 +206,9 @@ async def complaint_timeline(batch_id: str) -> str:
 
 @mcp.tool(annotations=READ_ONLY)
 async def search_symptoms(batch_id: str, term: str) -> str:
-    """Conta reclamações e unidades do lote cujo texto cita um termo (ex.: 'estufada',
-    'tela', 'pulseira'), por linha de produção, com até 3 exemplos mascarados.
+    """Conta reclamações e unidades do lote cujo texto cita um termo, por linha de
+    produção, com até 3 exemplos mascarados. Use um termo que você viu nas reclamações
+    (sample_defect_complaints), para medir quantas unidades têm aquele sintoma.
     """
     return _dump(await _search_symptoms(batch_id=batch_id, term=term))
 
@@ -222,9 +223,9 @@ async def sample_defect_complaints(batch_id: str, limit: int = 5) -> str:
 
 @mcp.tool(annotations=READ_ONLY)
 async def production_log(batch_id: str) -> str:
-    """Registros de produção da fábrica do lote (manutenção, troca de fornecedor,
-    calibração, incidentes) nos 60 dias até a fabricação. Use para saber o que mudou
-    na fábrica. Coincidência no tempo não prova causa: confirme com as taxas.
+    """Registros de produção da fábrica do lote (manutenção, mudanças de processo ou de
+    insumos, incidentes) nos 60 dias até a fabricação. Use para saber o que mudou na
+    fábrica. Coincidência no tempo não prova causa: confirme com as taxas.
     """
     return _dump(await _production_log(batch_id=batch_id))
 

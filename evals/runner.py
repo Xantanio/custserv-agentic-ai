@@ -8,6 +8,7 @@ se perder se algo cair no meio.
 
 import json
 from contextlib import AbstractAsyncContextManager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional, Protocol, Sequence
 
@@ -34,6 +35,14 @@ class EvalResult(BaseModel):
     run: int
     score: RunScore
     report: dict[str, Any]
+    # Horário de parede (UTC) para cruzar com logs do sistema e do Ollama: a duração
+    # medida inclui suspensão do sistema, se houver (achado da 6b, D35).
+    started_at: Optional[str] = None
+    finished_at: Optional[str] = None
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 async def run_eval(
@@ -48,6 +57,7 @@ async def run_eval(
     for scenario in scenarios:
         for name, factory in systems.items():
             for run in range(1, n + 1):
+                started_at = _now()
                 async with factory() as system:
                     report = await system.investigate(
                         scenario.batch_id, thread_id=f"eval-{scenario.id}-{name}-{run}"
@@ -55,6 +65,7 @@ async def run_eval(
                 result = EvalResult(
                     system=name, scenario=scenario.id, run=run,
                     score=score_run(scenario, report), report=report.model_dump(mode="json"),
+                    started_at=started_at, finished_at=_now(),
                 )
                 results.append(result)
                 if out_file:
@@ -74,6 +85,7 @@ SUMMARY_COLUMNS = [
     ("top1_correct_rate", "acerto top-1"),
     ("runs_with_unsupported_claims", "c/ afirmação sem evidência"),
     ("runs_with_confident_distractor", "c/ distrator confiante"),
+    ("runs_with_unsupported_numbers", "c/ número sem lastro"),
     ("mean_sources_explored", "fontes exploradas (média)"),
     ("mean_steps", "passos (média)"),
     ("mean_tool_calls", "chamadas (média)"),

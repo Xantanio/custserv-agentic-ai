@@ -1,0 +1,33 @@
+{
+  "started_at_utc": "20261130-0318",
+  "git_commit": "73f793b",
+  "systems": [
+    "baseline",
+    "agent"
+  ],
+  "scenarios": [
+    "c1_linha_l2",
+    "c2_fornecedor_texto"
+  ],
+  "n": 5,
+  "agent": {
+    "model_version": "ollama:qwen3:4b-instruct",
+    "num_ctx": 4096,
+    "temperature": 0.0,
+    "reasoning": null,
+    "prompt_version": "investigator.prompt.v2",
+    "toolset_version": "investigator.tools.v3",
+    "tools": [
+      "check_batch_failure_rate",
+      "defect_rate_by",
+      "compare_factory_batches",
+      "production_log",
+      "search_symptoms",
+      "sample_defect_complaints"
+    ],
+    "timeout_seconds": 300.0
+  },
+  "baseline": "baseline:fisher-holm-v1",
+  "hardware": "PC Windows, RTX 3050 Laptop 4GB, modo B",
+  "sleep_prevention": "windows:SetThreadExecutionState(ES_SYSTEM_REQUIRED)"
+}

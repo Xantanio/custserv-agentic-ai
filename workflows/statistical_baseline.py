@@ -120,7 +120,8 @@ class StatisticalBaseline:
             data, status = (json.loads(raw) if isinstance(raw, str) else raw), "ok"
         except Exception as exc:
             data, status = {"found": False, "error": str(exc)}, "error"
-        records.append(ToolCallRecord(name=name, args=args, status=status))
+        text = json.dumps(data, ensure_ascii=False, default=str)
+        records.append(ToolCallRecord(name=name, args=args, status=status, result=text[:2000]))
         await self._audit.record(AuditEventCreate(
             thread_id=thread_id, kind=AuditKind.TOOL_RESULT, model_version=self.model_version,
             payload={"tool": name, "args": args, "status": status},
@@ -178,7 +179,8 @@ class StatisticalBaseline:
         )
         await self._audit.record(AuditEventCreate(
             thread_id=thread_id, kind=AuditKind.DECISION, model_version=self.model_version,
-            rule_id=BASELINE_VERSION, payload=report.model_dump(mode="json", exclude={"thread_id"}),
+            rule_id=BASELINE_VERSION,
+            payload=report.model_dump(mode="json", exclude={"thread_id": True, "tools_called": {"__all__": {"result"}}}),
         ))
         return report
 

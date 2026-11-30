@@ -24,6 +24,7 @@ from pathlib import Path
 
 from agents.investigator import PROMPT_VERSION, Investigator
 from core.config import Settings
+from evals.environment import keep_awake
 from evals.runner import EvalResult, run_eval, summary_markdown
 from evals.scenarios import SCENARIOS
 from integrations.mcp_tools import open_mcp_tools
@@ -78,6 +79,11 @@ async def main() -> None:
     systems = {name: factories[name] for name in args.systems.split(",")}
     scenarios = [SCENARIOS[s] for s in args.scenarios.split(",")]
 
+    with keep_awake() as sleep_prevention:  # sem suspensão por inatividade durante a rodada (D35)
+        await _run(args, spec, systems, scenarios, sleep_prevention)
+
+
+async def _run(args, spec, systems, scenarios, sleep_prevention: str) -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     out_dir = RESULTS_DIR / (f"{stamp}_{args.label}" if args.label else stamp)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -91,6 +97,7 @@ async def main() -> None:
                   "tools": list(INVESTIGATOR_TOOLS), "timeout_seconds": args.timeout},
         "baseline": BASELINE_VERSION,
         "hardware": args.hardware,
+        "sleep_prevention": sleep_prevention,
     }, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     print(f"Resultados em {out_dir}", flush=True)
 

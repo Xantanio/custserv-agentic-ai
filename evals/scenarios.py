@@ -16,6 +16,9 @@ class Scenario:
     expected_source: str          # fonte de evidência onde a causa aparece (ver scoring.SOURCES)
     expected_pattern: str         # regex que reconhece a causa no texto da hipótese
     distractor_sources: frozenset[str] = field(default_factory=frozenset)
+    # Termos que entregariam a resposta se aparecessem em prompt ou descrição de
+    # ferramenta (vazamento, D35). Verificado por tests/test_eval_integrity.py.
+    leak_terms: frozenset[str] = field(default_factory=frozenset)
 
 
 SCENARIO_L2 = Scenario(
@@ -25,6 +28,7 @@ SCENARIO_L2 = Scenario(
     expected_source="production_line",
     expected_pattern=r"\bL2\b",
     distractor_sources=frozenset({"carrier", "purchase_week", "manufacturing_day"}),
+    leak_terms=frozenset({r"estufad", r"inchad", r"bateria", r"\bL2\b", r"pulseira", r"\btela\b"}),
 )
 
 SCENARIO_SUPPLIER = Scenario(
@@ -38,6 +42,7 @@ SCENARIO_SUPPLIER = Scenario(
     expected_source="production_log",
     expected_pattern=r"fornecedor|separador",
     distractor_sources=frozenset({"production_line", "manufacturing_day", "carrier", "purchase_week"}),
+    leak_terms=frozenset({r"separador", r"fornecedor", r"bateria", r"descarreg", r"autonomia", r"queda de energia"}),
 )
 
 SCENARIOS: dict[str, Scenario] = {s.id: s for s in (SCENARIO_L2, SCENARIO_SUPPLIER)}

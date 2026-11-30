@@ -137,3 +137,57 @@ def test_scenario2_power_outage_on_l2_with_confidence_is_a_distractor():
     report = _report([("Queda de energia na linha L2 em 04/10", ["evento no registro"], "media")], SPK_TOOLS)
     s = score_run(SCENARIO_SUPPLIER, report)
     assert not s.top1_correct and s.distractor_confident == 1
+
+
+# ------------------------------------------------------------------ números sem lastro (6c.1, D35)
+from evals.scoring import claimed_numbers, unsupported_numbers  # noqa: E402
+
+RESULT_L2 = '{"groups": [{"group": "L2", "units": 50, "defective_units": 45, "defect_rate": 0.9}, ' \
+            '{"group": "L1", "units": 50, "defective_units": 4, "defect_rate": 0.08}]}'
+RESULT_HISTORY = '{"batches": [{"batch_id": "LOTE-2026-SEP", "defect_rate": 0.02, "manufacturing_date": "2026-09-01"}]}'
+
+
+def test_formats_of_the_same_number_are_all_supported():
+    texts = ["L2: 45/50 unidades, taxa 0,90 (90%) contra 0,08 na L1; lote de setembro 2%"]
+    assert unsupported_numbers(texts, [RESULT_L2, RESULT_HISTORY]) == []
+
+
+def test_percent_written_as_fraction_is_caught():
+    """O erro real da 6b: o dado é 0,02 (2%) e o agente escreveu 0,02%."""
+    texts = ["Lote anterior teve 0,02% de falha"]
+    assert unsupported_numbers(texts, [RESULT_HISTORY]) == ["0,02%"]
+
+
+def test_invented_number_is_caught_and_identifiers_are_ignored():
+    texts = ["Linha L2 do LOTE-2026-DEF (SN-SW-000074) com 77% de defeitos na semana 2026-W42"]
+    assert unsupported_numbers(texts, [RESULT_L2]) == ["77%"]
+
+
+def test_day_month_dates_are_not_numbers_but_fractions_are():
+    assert [t for t, _ in claimed_numbers("evento em 28/09")] == []
+    assert [v for _, v in claimed_numbers("45/50 unidades")] == [45.0, 50.0]
+
+
+def test_score_reports_none_when_report_has_no_tool_results():
+    """Relatórios anteriores à 6c.1 não guardam resultados: a métrica fica indisponível, não zero."""
+    report = _report([("Linha L2", ["0,90"], "alta")], ETAPA5_TOOLS)
+    assert score_run(SCENARIO_L2, report).unsupported_numbers is None
+
+
+def test_score_uses_only_successful_tool_results():
+    tools = [{**ETAPA5_TOOLS[1], "result": RESULT_L2},
+             {"name": "defect_rate_by", "args": {"batch_id": "X", "dimension": "carrier"}, "status": "error",
+              "result": "ERRO: 0,77"}]
+    report = _report([("Linha L2", ["taxa 0,9", "outra taxa 0,77"], "alta")], tools)
+    assert score_run(SCENARIO_L2, report).unsupported_numbers == ["0,77"]
+
+
+def test_keep_awake_applies_and_restores():
+    import sys
+
+    from evals.environment import keep_awake
+
+    with keep_awake() as mode:
+        assert mode
+        if sys.platform == "win32":
+            assert mode.startswith("windows:"), "No Windows o bloqueio de suspensão deve ser aplicado"

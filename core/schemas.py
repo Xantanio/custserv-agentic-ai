@@ -315,6 +315,11 @@ class ToolCallRecord(BaseSchema):
     name: str
     args: Dict[str, Any] = Field(default_factory=dict)
     status: Literal["ok", "error", "rejected", "repeated"]
+    result: Optional[str] = Field(
+        default=None,
+        max_length=2000,
+        description="O que a ferramenta devolveu (truncado), para conferir números citados (D35)",
+    )
 
 
 class InvestigationReport(InvestigationDraft):

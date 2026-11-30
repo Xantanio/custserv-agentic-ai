@@ -177,7 +177,8 @@ class Investigator:
                     except Exception as exc:  # argumento inválido, erro do servidor MCP...
                         status = "error"
                         content = _as_text(f"ERRO: {exc}")
-                records.append(ToolCallRecord(name=name, args=args, status=status).model_dump())
+                # `result` = exatamente o que o modelo leu (permite conferir números citados, D35)
+                records.append(ToolCallRecord(name=name, args=args, status=status, result=content).model_dump())
                 replies.append(ToolMessage(content=content, tool_call_id=call["id"], name=name))
                 await self._record(
                     state["thread_id"], AuditKind.TOOL_RESULT,
@@ -271,7 +272,11 @@ class Investigator:
         )
         await self._record(
             thread_id, AuditKind.MODEL_INTERPRETATION,
-            {"prompt_version": PROMPT_VERSION, **report.model_dump(mode="json", exclude={"thread_id"})},
+            {
+                "prompt_version": PROMPT_VERSION,
+                # resultados já estão nos eventos tool_result (prévia); não duplicar na auditoria
+                **report.model_dump(mode="json", exclude={"thread_id": True, "tools_called": {"__all__": {"result"}}}),
+            },
         )
         return report
 

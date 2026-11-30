@@ -33,7 +33,7 @@ INVESTIGATOR_TOOLS: tuple[str, ...] = (
     "search_symptoms",
     "sample_defect_complaints",
 )
-TOOLSET_VERSION = "investigator.tools.v2"
+TOOLSET_VERSION = "investigator.tools.v3"  # v3 (6c.1): descrições sem termos-resposta (D35)
 
 Dimension = Literal["production_line", "manufacturing_day", "carrier", "purchase_week"]
 DIMENSIONS: tuple[str, ...] = get_args(Dimension)
@@ -220,7 +220,7 @@ async def search_symptoms(batch_id: str, term: str, session: Optional[AsyncSessi
     async def _q(s: AsyncSession) -> dict[str, Any]:
         clean = " ".join(term.split())
         if not 2 <= len(clean) <= 40:
-            return {"found": False, "error": "term deve ter entre 2 e 40 caracteres (ex.: 'estufada')."}
+            return {"found": False, "error": "term deve ter entre 2 e 40 caracteres: use uma palavra vista nas reclamações."}
         batch = await s.get(Batch, batch_id.strip())
         if not batch:
             return _not_found(batch_id)
