@@ -28,7 +28,7 @@ from evals.runner import EvalResult, run_eval, summary_markdown
 from evals.scenarios import SCENARIOS
 from integrations.mcp_tools import open_mcp_tools
 from llm.factory import build_chat_model, resolve_llm_spec
-from mcp_server.investigation_tools import INVESTIGATOR_TOOLS
+from mcp_server.investigation_tools import INVESTIGATOR_TOOLS, TOOLSET_VERSION
 from workflows.statistical_baseline import BASELINE_VERSION, StatisticalBaseline
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "evals" / "results"
@@ -87,15 +87,16 @@ async def main() -> None:
         "systems": list(systems), "scenarios": [s.id for s in scenarios], "n": args.n,
         "agent": {"model_version": spec.model_version, "num_ctx": spec.num_ctx,
                   "temperature": spec.temperature, "reasoning": spec.reasoning,
-                  "prompt_version": PROMPT_VERSION, "timeout_seconds": args.timeout},
+                  "prompt_version": PROMPT_VERSION, "toolset_version": TOOLSET_VERSION,
+                  "tools": list(INVESTIGATOR_TOOLS), "timeout_seconds": args.timeout},
         "baseline": BASELINE_VERSION,
         "hardware": args.hardware,
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    }, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     print(f"Resultados em {out_dir}", flush=True)
 
     results = await run_eval(systems, scenarios, args.n, out_file=out_dir / "results.jsonl", on_result=_progress)
     summary = summary_markdown(results)
-    (out_dir / "summary.md").write_text(summary, encoding="utf-8")
+    (out_dir / "summary.md").write_text(summary, encoding="utf-8", newline="\n")
     print("\n" + summary)
 
 

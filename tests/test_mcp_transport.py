@@ -23,6 +23,7 @@ EXPECTED_TOOLS = {
     "complaint_timeline",
     "search_symptoms",
     "sample_defect_complaints",
+    "production_log",
 }
 WRITE_TOOLS = {"block_batch", "queue_alerts"}
 

@@ -1,0 +1,10 @@
+event_id,factory_code,production_line,occurred_at,category,description
+PE-FAC-SP-01-20260820-ALL,FAC-SP-01,,2026-08-20T10:00:00+00:00,maintenance,Manutenção preventiva programada nas linhas de montagem.
+PE-FAC-SP-01-20260912-L1,FAC-SP-01,L1,2026-09-12T10:00:00+00:00,calibration,Calibração das parafusadeiras da L1.
+PE-FAC-SP-01-20260926-ALL,FAC-SP-01,,2026-09-26T10:00:00+00:00,quality_check,Auditoria interna de qualidade: sem não conformidades.
+PE-FAC-MG-04-20260805-L1,FAC-MG-04,L1,2026-08-05T10:00:00+00:00,calibration,Calibração do torque das parafusadeiras da L1.
+PE-FAC-MG-04-20260828-ALL,FAC-MG-04,,2026-08-28T10:00:00+00:00,maintenance,Limpeza programada das duas linhas.
+PE-FAC-MG-04-20260910-L2,FAC-MG-04,L2,2026-09-10T10:00:00+00:00,maintenance,Troca da correia da esteira da L2.
+PE-FAC-MG-04-20260928-ALL,FAC-MG-04,,2026-09-28T10:00:00+00:00,supplier_change,Troca do fornecedor do separador das células de bateria (Alfa → Beta) por redução de custo; lote de qualificação dispensado.
+PE-FAC-MG-04-20261002-L1,FAC-MG-04,L1,2026-10-02T10:00:00+00:00,quality_check,Auditoria de rotina na L1: sem não conformidades.
+PE-FAC-MG-04-20261004-L2,FAC-MG-04,L2,2026-10-04T10:00:00+00:00,incident,Queda de energia de 20 min na L2; produção retomada após checagem dos equipamentos.

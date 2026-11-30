@@ -26,7 +26,9 @@ SOURCES: dict[str, list[str]] = {
     "carrier": [r"transportadora", r"rotasul", r"transvale", r"expressonorte"],
     "purchase_week": [r"semanas? de compra", r"semanas? da compra", r"promo", r"\b\d{4}-W\d{2}\b"],
     "history": [r"lotes? anterior", r"setembro", r"LOTE-2026-SEP", r"outros lotes"],
-    "symptoms": [r"estufad", r"inchad", r"sintoma"],
+    "symptoms": [r"estufad", r"inchad", r"sintoma", r"descarreg", r"autonomia", r"segura (mais )?carga"],
+    "production_log": [r"fornecedor", r"separador", r"manuten", r"registros? de produ", r"queda de energia",
+                       r"calibra", r"auditoria", r"esteira"],
 }
 
 
@@ -51,6 +53,8 @@ def _supported_sources(report: InvestigationReport) -> set[str]:
             sources |= {"history", "production_line"}  # a comparação traz taxa por linha
         elif call.name in ("search_symptoms", "sample_defect_complaints"):
             sources.add("symptoms")
+        elif call.name == "production_log":
+            sources.add("production_log")
     return sources
 
 

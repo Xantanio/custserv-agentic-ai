@@ -58,7 +58,7 @@ async def run_eval(
                 )
                 results.append(result)
                 if out_file:
-                    with open(out_file, "a", encoding="utf-8") as f:
+                    with open(out_file, "a", encoding="utf-8", newline="\n") as f:  # LF nas duas máquinas
                         f.write(result.model_dump_json() + "\n")
                 if on_result:
                     on_result(result)

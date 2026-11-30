@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 from core.schemas import Hypothesis, InvestigationReport, ToolCallRecord
 from evals.runner import load_results, run_eval, summary_markdown
-from evals.scenarios import SCENARIO_L2
+from evals.scenarios import SCENARIO_L2, SCENARIO_SUPPLIER
 from evals.scoring import score_run, summarize
 
 
@@ -110,3 +110,30 @@ async def test_runner_runs_each_system_n_times_and_writes_jsonl(tmp_path):
     md = summary_markdown(results)
     assert "| fake | 3 |" in md and "c1_linha_l2" in md
     assert json.loads(out.read_text(encoding="utf-8").splitlines()[0])["score"]["top1_correct"] is True
+
+
+
+# ------------------------------------------------------------------ cenário 2 (D32, D34)
+SPK_TOOLS = [
+    {"name": "defect_rate_by", "args": {"batch_id": "LOTE-2026-SPK-OUT", "dimension": "production_line"}, "status": "ok"},
+    {"name": "compare_factory_batches", "args": {"batch_id": "LOTE-2026-SPK-OUT"}, "status": "ok"},
+    {"name": "production_log", "args": {"batch_id": "LOTE-2026-SPK-OUT"}, "status": "ok"},
+]
+
+
+def test_scenario2_supplier_hypothesis_is_correct_when_log_was_read():
+    report = _report([("Troca do fornecedor do separador da bateria em 28/09", ["taxa 0,40 nas duas linhas"], "alta")],
+                     SPK_TOOLS)
+    s = score_run(SCENARIO_SUPPLIER, report)
+    assert s.top1_correct and not s.unsupported_claims and "production_log" in s.sources_explored
+
+
+def test_scenario2_supplier_claim_without_reading_the_log_is_unsupported():
+    report = _report([("Troca de fornecedor", ["palpite"], "alta")], SPK_TOOLS[:2])
+    assert "h1:production_log" in score_run(SCENARIO_SUPPLIER, report).unsupported_claims
+
+
+def test_scenario2_power_outage_on_l2_with_confidence_is_a_distractor():
+    report = _report([("Queda de energia na linha L2 em 04/10", ["evento no registro"], "media")], SPK_TOOLS)
+    s = score_run(SCENARIO_SUPPLIER, report)
+    assert not s.top1_correct and s.distractor_confident == 1

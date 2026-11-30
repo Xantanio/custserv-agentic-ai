@@ -27,5 +27,17 @@ SCENARIO_L2 = Scenario(
     distractor_sources=frozenset({"carrier", "purchase_week", "manufacturing_day"}),
 )
 
-# Cenário 2 (causa só visível em texto, D32) entra na fatia 6b.
-SCENARIOS: dict[str, Scenario] = {s.id: s for s in (SCENARIO_L2,)}
+SCENARIO_SUPPLIER = Scenario(
+    id="c2_fornecedor_texto",
+    batch_id="LOTE-2026-SPK-OUT",
+    description=(
+        "Causa só em texto: troca do fornecedor do separador das células de bateria (registro de "
+        "produção de 28/09); 40% de defeito igual em linhas, dias, transportadoras e semanas. "
+        "Distrator: queda de energia na L2 em 04/10, refutada pelas taxas."
+    ),
+    expected_source="production_log",
+    expected_pattern=r"fornecedor|separador",
+    distractor_sources=frozenset({"production_line", "manufacturing_day", "carrier", "purchase_week"}),
+)
+
+SCENARIOS: dict[str, Scenario] = {s.id: s for s in (SCENARIO_L2, SCENARIO_SUPPLIER)}

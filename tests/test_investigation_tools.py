@@ -18,6 +18,7 @@ pytestmark = pytest.mark.integration
 
 DEF = "LOTE-2026-DEF"
 SEP = "LOTE-2026-SEP"
+SPK = "LOTE-2026-SPK-OUT"  # cenário 2 (D32, D34)
 # Orçamento por resposta: ~1.500 caracteres ≈ 400 tokens (contexto de 4.096, D20).
 MAX_RESPONSE_CHARS = 1500
 
@@ -41,6 +42,7 @@ async def _all_investigator_calls(s) -> dict[str, dict]:
     calls["complaint_timeline"] = await it.complaint_timeline(DEF, session=s)
     calls["search_symptoms"] = await it.search_symptoms(DEF, "estufada", session=s)
     calls["sample_defect_complaints"] = await it.sample_defect_complaints(DEF, limit=10, session=s)
+    calls["production_log"] = await it.production_log(SPK, session=s)
     return calls
 
 
@@ -174,5 +176,48 @@ async def test_investigator_tools_never_write(s):
 
 def test_investigator_toolset_is_closed_and_small():
     assert len(it.INVESTIGATOR_TOOLS) <= 6
+    assert "production_log" in it.INVESTIGATOR_TOOLS and "complaint_timeline" not in it.INVESTIGATOR_TOOLS
     assert "find_silent_customers" not in it.INVESTIGATOR_TOOLS, "Devolve contato de cliente"
     assert not {"block_batch", "queue_alerts"} & set(it.INVESTIGATOR_TOOLS)
+
+
+
+# ------------------------------------------------------------------ cenário 2: registro de produção
+async def test_production_log_shows_factory_events_before_manufacturing(s):
+    r = await it.production_log(SPK, session=s)
+    dates = [e["date"] for e in r["events"]]
+    assert r["factory_code"] == "FAC-MG-04"
+    assert dates == sorted(dates) and all("2026-08-07" <= d <= "2026-10-06" for d in dates)
+    supplier = [e for e in r["events"] if e["category"] == "supplier_change"]
+    assert supplier and supplier[0]["line"] == "todas" and "separador" in supplier[0]["text"]
+    assert any(e["category"] == "incident" and e["line"] == "L2" for e in r["events"]), "Distrator presente"
+    assert "não prova causa" in r["note"]
+
+
+async def test_production_log_is_scoped_to_the_batch_factory(s):
+    r = await it.production_log(DEF, session=s)
+    assert r["factory_code"] == "FAC-SP-01"
+    assert not any("separador" in e["text"] for e in r["events"]), "Eventos de outra fábrica não vazam"
+    assert (await it.production_log("LOTE-X", session=s))["found"] is False
+
+
+async def test_scenario2_has_no_significant_structured_signal(s):
+    """D32: a linha de base falha POR CONSTRUÇÃO. Com o mesmo Fisher + Holm, nenhuma quebra se destaca."""
+    from workflows.statistical_baseline import compare_groups, holm_adjust
+
+    tests = []
+    for d in it.DIMENSIONS:
+        tests += compare_groups(d, (await it.defect_rate_by(SPK, d, session=s))["groups"])
+    assert len(tests) >= 10
+    assert min(holm_adjust([t.p_value for t in tests])) >= 0.05
+
+    lines = _by_group(await it.defect_rate_by(SPK, "production_line", session=s))
+    assert lines["L1"]["defect_rate"] == lines["L2"]["defect_rate"] == 0.4
+
+
+async def test_scenario2_batch_jumped_against_previous_batch_in_all_lines(s):
+    """A pista estruturada que existe: o salto é em TODAS as linhas (insumo comum, não uma linha)."""
+    batches = {b["batch_id"]: b for b in (await it.compare_factory_batches(SPK, session=s))["batches"]}
+    old, new = batches["LOTE-2026-SPK-AGO"], batches[SPK]
+    assert old["defect_rate"] <= 0.05 and new["defect_rate"] == 0.4
+    assert all(rate >= 0.35 for rate in new["defect_rate_by_line"].values())

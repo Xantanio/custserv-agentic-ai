@@ -11,25 +11,29 @@ Uma unidade conta como defeituosa pela mesma regra da taxa do lote (D22):
 ticket `defective_item` com o serial dela e pedido compatível (ou sem pedido).
 """
 
+from datetime import datetime, time, timedelta, timezone
 from typing import Any, Awaitable, Callable, Literal, Optional, get_args
 
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.database import AsyncSessionLocal, Batch, Order, Ticket, Unit
+from core.database import AsyncSessionLocal, Batch, Order, ProductionEvent, Ticket, Unit
 from core.privacy import mask_pii
 from mcp_server.inventory_tools import DEFECT_INTENT, calculate_batch_failure_rate
 
 # Lista FECHADA de ferramentas do investigador (menor privilégio). Nenhuma escreve
 # no banco nem devolve contato de cliente; `find_silent_customers` fica de fora.
+# v2 (Etapa 6b, D34): entra `production_log`, sai `complaint_timeline` (chamada em
+# 5/5 execuções da 6a e nunca usada como evidência). Continua no servidor MCP.
 INVESTIGATOR_TOOLS: tuple[str, ...] = (
     "check_batch_failure_rate",
     "defect_rate_by",
     "compare_factory_batches",
-    "complaint_timeline",
+    "production_log",
     "search_symptoms",
     "sample_defect_complaints",
 )
+TOOLSET_VERSION = "investigator.tools.v2"
 
 Dimension = Literal["production_line", "manufacturing_day", "carrier", "purchase_week"]
 DIMENSIONS: tuple[str, ...] = get_args(Dimension)
@@ -38,6 +42,8 @@ _SALES_DIMENSIONS = {"carrier", "purchase_week"}
 
 MAX_SNIPPET_CHARS = 160
 MAX_SAMPLE = 8  # 10 amostras estouravam o orçamento de ~1.500 caracteres (teste de orçamento)
+LOG_WINDOW_DAYS = 60
+MAX_LOG_EVENTS = 8
 
 
 async def _with_session(session: Optional[AsyncSession], fn: Callable[[AsyncSession], Awaitable[Any]]):
@@ -277,6 +283,49 @@ async def sample_defect_complaints(
                 }
                 for t, line in rows
             ],
+        }
+
+    return await _with_session(session, _q)
+
+
+async def production_log(batch_id: str, session: Optional[AsyncSession] = None) -> dict[str, Any]:
+    """Registros de produção da fábrica do lote nos 60 dias até a data de fabricação.
+
+    Texto não estruturado (manutenção, troca de fornecedor, calibração, incidentes):
+    a única fonte em que uma causa como "mudou o fornecedor" aparece (D32, D34).
+    Coincidência no tempo não prova causa: a resposta diz isso ao modelo.
+    """
+
+    async def _q(s: AsyncSession) -> dict[str, Any]:
+        batch = await s.get(Batch, batch_id.strip())
+        if not batch:
+            return _not_found(batch_id)
+        end = datetime.combine(batch.manufacturing_date, time.max, tzinfo=timezone.utc)
+        start = end - timedelta(days=LOG_WINDOW_DAYS)
+        rows = (
+            await s.execute(
+                select(ProductionEvent)
+                .where(ProductionEvent.factory_code == batch.factory_code)
+                .where(ProductionEvent.occurred_at.between(start, end))
+                .order_by(ProductionEvent.occurred_at.desc(), ProductionEvent.event_id)
+                .limit(MAX_LOG_EVENTS)
+            )
+        ).scalars().all()
+        return {
+            "found": True,
+            "batch_id": batch.batch_id,
+            "factory_code": batch.factory_code,
+            "window": f"{start.date().isoformat()} a {batch.manufacturing_date.isoformat()} (fabricação do lote)",
+            "events": [
+                {
+                    "date": e.occurred_at.date().isoformat(),
+                    "line": e.production_line or "todas",
+                    "category": e.category,
+                    "text": _snippet(e.description),
+                }
+                for e in sorted(rows, key=lambda e: (e.occurred_at, e.event_id))
+            ],
+            "note": "Eventos da fábrica no período. Coincidência no tempo não prova causa: confirme com as taxas.",
         }
 
     return await _with_session(session, _q)

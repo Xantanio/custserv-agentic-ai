@@ -30,6 +30,7 @@ from core.database import (
     Customer,
     CustomerTier,
     Order,
+    ProductionEvent,
     SentimentLabel,
     Ticket,
     Unit,
@@ -116,6 +117,17 @@ def _ticket(r: dict) -> Ticket:
     )
 
 
+def _production_event(r: dict) -> ProductionEvent:
+    return ProductionEvent(
+        event_id=r["event_id"],
+        factory_code=r["factory_code"],
+        production_line=r["production_line"] or None,
+        occurred_at=datetime.fromisoformat(r["occurred_at"]),
+        category=r["category"],
+        description=r["description"],
+    )
+
+
 # (arquivo, modelo, coluna de chave primária, conversor) na ordem das FKs
 LOAD_ORDER: list[tuple[str, type[Base], str, Callable[[dict], Base]]] = [
     ("batches.csv", Batch, "batch_id", _batch),
@@ -123,6 +135,7 @@ LOAD_ORDER: list[tuple[str, type[Base], str, Callable[[dict], Base]]] = [
     ("orders.csv", Order, "order_id", _order),
     ("units.csv", Unit, "serial_number", _unit),
     ("historic_tickets.csv", Ticket, "ticket_id", _ticket),
+    ("production_events.csv", ProductionEvent, "event_id", _production_event),
 ]
 
 

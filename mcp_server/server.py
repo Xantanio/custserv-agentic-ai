@@ -36,6 +36,7 @@ from mcp_server.investigation_tools import (
     compare_factory_batches as _compare_factory_batches,
     complaint_timeline as _complaint_timeline,
     defect_rate_by as _defect_rate_by,
+    production_log as _production_log,
     sample_defect_complaints as _sample_defect_complaints,
     search_symptoms as _search_symptoms,
 )
@@ -217,6 +218,15 @@ async def sample_defect_complaints(batch_id: str, limit: int = 5) -> str:
     canal, linha de produção e texto mascarado. Use para conhecer os sintomas.
     """
     return _dump(await _sample_defect_complaints(batch_id=batch_id, limit=limit))
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def production_log(batch_id: str) -> str:
+    """Registros de produção da fábrica do lote (manutenção, troca de fornecedor,
+    calibração, incidentes) nos 60 dias até a fabricação. Use para saber o que mudou
+    na fábrica. Coincidência no tempo não prova causa: confirme com as taxas.
+    """
+    return _dump(await _production_log(batch_id=batch_id))
 
 
 # ---------------------------------------------------------------------------

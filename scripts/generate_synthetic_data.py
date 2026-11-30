@@ -17,6 +17,14 @@ Cenários plantados (CLAUDE.md 6.2 e 8.2):
     nas reclamações sem serem causa. Algumas mensagens citam atraso de entrega.
 * LOTE-2026-SEP: lote anterior do mesmo produto e fábrica, saudável (~2%),
   para a comparação entre lotes mostrar que a L2 era boa em setembro.
+
+Cenário 2 (D32, D34), causa SÓ visível em texto, fábrica FAC-MG-04:
+  - LOTE-2026-SPK-AGO saudável; LOTE-2026-SPK-OUT com 40% de defeito IGUAL nas
+    duas linhas (20/20, estratificado) e sem padrão por dia, transportadora ou semana.
+  - A causa está em `production_events`: troca do fornecedor do separador das
+    células de bateria em 28/09; reclamações falam de bateria.
+  - Distrator textual: queda de energia na L2 em 04/10, refutada pelos dados.
+  - Gerador aleatório PRÓPRIO (SEED + 2): os dados do cenário 1 não mudam.
 """
 
 import csv
@@ -47,6 +55,30 @@ L1_SYMPTOMS = [
     "A tela fica preta de vez em quando, mesmo com bateria.",
 ]
 DELAY_REMARK = " Além disso, a entrega atrasou mais de uma semana."
+
+SPK_SYMPTOMS = [
+    ("A caixa de som descarrega em menos de uma hora, mesmo com carga completa.", False),
+    ("A bateria não segura mais carga depois de poucos dias de uso.", False),
+    ("Ela esquenta muito ao carregar e desliga sozinha.", True),
+    ("Depois de duas semanas a bateria parou de carregar.", False),
+    ("A autonomia caiu muito: dura uns 30 minutos e apaga.", False),
+]
+
+# (fábrica, data, linha ou "" = todas, categoria, descrição)
+PRODUCTION_EVENTS = [
+    ("FAC-SP-01", (2026, 8, 20), "", "maintenance", "Manutenção preventiva programada nas linhas de montagem."),
+    ("FAC-SP-01", (2026, 9, 12), "L1", "calibration", "Calibração das parafusadeiras da L1."),
+    ("FAC-SP-01", (2026, 9, 26), "", "quality_check", "Auditoria interna de qualidade: sem não conformidades."),
+    ("FAC-MG-04", (2026, 8, 5), "L1", "calibration", "Calibração do torque das parafusadeiras da L1."),
+    ("FAC-MG-04", (2026, 8, 28), "", "maintenance", "Limpeza programada das duas linhas."),
+    ("FAC-MG-04", (2026, 9, 10), "L2", "maintenance", "Troca da correia da esteira da L2."),
+    ("FAC-MG-04", (2026, 9, 28), "", "supplier_change",
+     "Troca do fornecedor do separador das células de bateria (Alfa → Beta) por redução de custo; "
+     "lote de qualificação dispensado."),
+    ("FAC-MG-04", (2026, 10, 2), "L1", "quality_check", "Auditoria de rotina na L1: sem não conformidades."),
+    ("FAC-MG-04", (2026, 10, 4), "L2", "incident",
+     "Queda de energia de 20 min na L2; produção retomada após checagem dos equipamentos."),
+]
 
 
 def _uid(kind: str, key: str) -> str:
@@ -286,12 +318,77 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
                unit["serial_number"], "email", f"{text} Serial {unit['serial_number']}.",
                _utc(2026, 9, 20 + i), False)
 
+    # ------------------------------------------------------- cenário 2 (D32, D34)
+    rng2 = random.Random(SEED + 2)  # gerador próprio: o cenário 1 continua idêntico byte a byte
+    spk = {"product_id": "PROD-SPEAKER-GO", "product_name": "Caixa de Som Portátil Go",
+           "factory_code": "FAC-MG-04", "total_units_produced": 100,
+           "is_blocked": False, "proactive_recall_triggered": False}
+    batches += [
+        {"batch_id": "LOTE-2026-SPK-AGO", **spk, "manufacturing_date": "2026-08-20"},
+        {"batch_id": "LOTE-2026-SPK-OUT", **spk, "manufacturing_date": "2026-10-06"},
+    ]
+    batches = [{k: b[k] for k in batches[0]} for b in batches]  # mesma ordem de colunas
+    spk_old = _make_units(rng2, "LOTE-2026-SPK-AGO", "PROD-SPEAKER-GO", "SPK", 1, 100,
+                          ["L1", "L2"], _utc(2026, 8, 20, 18))
+    spk_new = _make_units(rng2, "LOTE-2026-SPK-OUT", "PROD-SPEAKER-GO", "SPK", 101, 100,
+                          ["L1", "L2"], _utc(2026, 10, 6, 18))
+    new_l1 = [u for u in spk_new if u["production_line"] == "L1"]
+    new_l2 = [u for u in spk_new if u["production_line"] == "L2"]
+    rng2.shuffle(new_l1)
+    rng2.shuffle(new_l2)
+    spk_defective = new_l1[:20] + new_l2[:20]  # estratificado: nenhuma linha se destaca
+    rng2.shuffle(spk_defective)
+    spk_ok = new_l1[20:] + new_l2[20:]
+    rng2.shuffle(spk_ok)
+
+    def spk_purchase() -> datetime:
+        week = rng2.choices([0, 1, 2, 3], [0.25, 0.25, 0.25, 0.25])[0]
+        return _utc(2026, 10, 12) + timedelta(days=7 * week + rng2.randint(0, 6), hours=rng2.randint(8, 20))
+
+    def spk_order(i: int, unit: dict, purchased=None) -> tuple[str, str]:
+        cid, oid = _uid("customer", f"spk-{i}"), f"ORD-5{i:04d}"
+        customers.append(_customer(cid, f"Cliente Caixa de Som {i:02d}", f"spk{i:02d}@example.com",
+                                   f"+5531983{i:06d}", ltv="259.00"))
+        orders.append(_order(oid, cid, "PROD-SPEAKER-GO", unit["batch_id"], "259.00", "delivered_signed",
+                             rng2.choices(CARRIERS, CARRIER_WEIGHTS)[0], purchased or spk_purchase()))
+        assign(unit, oid)
+        return cid, oid
+
+    for i, unit in enumerate(spk_defective, start=1):
+        cid, oid = spk_order(i, unit)
+        text, health = rng2.choice(SPK_SYMPTOMS)
+        if rng2.random() < 0.25:
+            text += DELAY_REMARK
+        created = (datetime.fromisoformat(orders[-1]["purchase_date"])
+                   + timedelta(days=rng2.randint(3, 12), hours=rng2.randint(0, 10)))
+        ticket(f"hist-thread-spk-{i:03d}", cid, oid, unit["serial_number"],
+               rng2.choice(["email", "whatsapp", "reclame_aqui"]),
+               f"{text} Serial {unit['serial_number']}.", created, health)
+    for i in range(41, 71):  # 30 compradores silenciosos: base para as taxas por transportadora/semana
+        spk_order(i, spk_ok.pop())
+    old_cases = [
+        (next(u for u in spk_old if u["production_line"] == "L1"), "O botão de volume parou de funcionar."),
+        (next(u for u in spk_old if u["production_line"] == "L2"), "O conector de carga ficou folgado."),
+    ]
+    for offset, (unit, text) in enumerate(old_cases):
+        cid, oid = spk_order(101 + offset, unit, purchased=_utc(2026, 8, 25 + offset))
+        ticket(f"hist-thread-spk-old-{offset + 1:03d}", cid, oid, unit["serial_number"], "email",
+               f"{text} Serial {unit['serial_number']}.", _utc(2026, 9, 5 + offset), False)
+
+    production_events = [
+        {"event_id": f"PE-{factory}-{y:04d}{m:02d}{d:02d}-{line or 'ALL'}",
+         "factory_code": factory, "production_line": line, "occurred_at": _ts(_utc(y, m, d, 10)),
+         "category": category, "description": description}
+        for factory, (y, m, d), line, category, description in PRODUCTION_EVENTS
+    ]
+
     tickets.sort(key=lambda t: t["created_at"])
-    units = def_units + sep_units + ok_units + pb_units
+    units = def_units + sep_units + ok_units + pb_units + spk_old + spk_new
 
     files = {
         "batches.csv": batches, "customers.csv": customers, "orders.csv": orders,
         "units.csv": units, "historic_tickets.csv": tickets,
+        "production_events.csv": production_events,
     }
     for name, rows in files.items():
         _write(data_dir / name, rows)

@@ -18,8 +18,8 @@ Ele recebe reclamações de **WhatsApp, e-mail e Reclame Aqui**, faz a triagem e
 | Servidor MCP (HTTP) com ferramentas de consulta e de investigação, só leitura | ✅ pronto |
 | Camada de LLM trocável por configuração (Ollama local ou API compatível com OpenAI) | ✅ pronto |
 | **Agente investigador** de causa raiz (só leitura, com limites de passos, tempo e contexto) | ✅ pronto |
-| Avaliação do investigador contra uma **linha de base estatística** (cenário 1) | ✅ pronto |
-| Cenário 2 de avaliação (causa só em texto), melhorias e comparação entre modelos | 🚧 em andamento |
+| Avaliação do investigador contra uma **linha de base estatística**, em dois cenários | ✅ pronto |
+| Melhorias do investigador a partir da avaliação e comparação entre modelos | 🚧 em andamento |
 | Triagem (classificador) e política de decisão com guardrails | ⏳ planejado |
 | Orquestrador com pausa para humano (HITL) e notificação ao especialista | ⏳ planejado |
 | Agente atendente e juiz da resposta | ⏳ planejado |
@@ -143,14 +143,18 @@ O resultado ainda não é perfeito, e isso é o ponto de partida da próxima eta
 
 ### O agente vale o custo? Avaliação contra uma linha de base
 
-Um agente só se justifica se fizer melhor que a solução mais simples. A linha de base é um **workflow sem LLM**: roda todas as quebras, compara cada grupo com o resto do lote por teste exato de Fisher e corrige para comparações múltiplas (Holm). Os dois usam as mesmas ferramentas e produzem o mesmo relatório; as métricas são calculadas por código. Cenário 1 (causa estruturada, linha L2), 5 execuções cada, `qwen3:4b-instruct` numa RTX 3050 de 4 GB:
+Um agente só se justifica se fizer melhor que a solução mais simples. A linha de base é um **workflow sem LLM**: roda todas as quebras, compara cada grupo com o resto do lote por teste exato de Fisher e corrige para comparações múltiplas (Holm). Os dois usam as mesmas ferramentas e produzem o mesmo relatório; as métricas são calculadas por código. Dois cenários com causa plantada, 5 execuções cada, `qwen3:4b-instruct` numa RTX 3050 de 4 GB:
 
-| sistema | acerto da hipótese principal | afirmação sem evidência | distrator com confiança média/alta | tempo mediano |
+| cenário | sistema | acerto da hipótese principal | distrator com confiança média/alta | tempo mediano |
 |---|---|---|---|---|
-| linha de base estatística | 5/5 | 0/5 | 0/5 | **0,1 s** |
-| agente | 5/5 | 0/5 | **5/5** | 109 s |
+| **1. causa em dados estruturados** (linha L2) | linha de base estatística | **5/5** | 0/5 | **0,1 s** |
+| | agente | 4/5 ¹ | 4/5 | 112 s |
+| **2. causa só em texto** (troca de fornecedor no registro de produção) | linha de base estatística | 0/5 | 0/5 | 0,1 s |
+| | agente | **5/5** | 5/5 | 129 s |
 
-Com a causa em dados estruturados, **a estatística vence**: mesmo acerto, sem dar peso a ruído, mil vezes mais rápida. Sem a correção de Holm, ela também teria errado: a semana de compra W42 tem p = 0,008 isoladamente, um falso achado entre 14 testes. O próximo passo (cenário 2) é uma causa visível só em texto, onde a linha de base falha por construção e o agente precisa provar seu valor. Resultados completos em [`evals/results/`](evals/results/).
+¹ A quinta execução foi invalidada: o notebook entrou em suspensão no meio da chamada ao modelo (confirmado no log de eventos do Windows), e o agente devolveu "causa indeterminada" ao acordar, sem inventar.
+
+**Cada abordagem vence no seu terreno.** Com a causa em dados estruturados, a estatística acerta sempre, sem dar peso a ruído e mil vezes mais rápido; sem a correção de Holm ela também teria errado (a semana de compra W42 tem p = 0,008 isoladamente, um falso achado entre 14 testes). Com a causa só em texto, a estatística não tem como achar, e o agente acerta em 5/5 ligando três fontes: o salto de 2% para 40% contra o lote anterior, a troca de fornecedor registrada antes da fabricação e taxas iguais entre as linhas. O ponto fraco do agente é o mesmo nos dois cenários: ele dá confiança média a explicações que a própria evidência dele refuta. Esse é o alvo da próxima rodada de melhorias. Resultados completos em [`evals/results/`](evals/results/).
 
 ---
 

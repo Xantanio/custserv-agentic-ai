@@ -321,3 +321,22 @@ class AuditEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
     )
+
+
+class ProductionEvent(Base):
+    """Registro de produção da fábrica (manutenção, troca de fornecedor, calibração...).
+
+    Fonte de TEXTO não estruturado para a investigação (D32, D34): a causa do
+    cenário 2 só aparece aqui. `production_line` NULL = evento em todas as linhas.
+    `category` é texto livre controlado pelo gerador (não SQLEnum, para não
+    repetir a divergência 10 da seção 9).
+    """
+
+    __tablename__ = "production_events"
+
+    event_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    factory_code: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    production_line: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(30), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
