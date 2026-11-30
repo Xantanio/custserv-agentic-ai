@@ -21,7 +21,8 @@ Ele recebe reclamações de **WhatsApp, e-mail e Reclame Aqui**, faz a triagem e
 | Avaliação do investigador contra uma **linha de base estatística**, em dois cenários | ✅ pronto |
 | Melhorias do investigador a partir da avaliação e comparação entre modelos | 🚧 em andamento |
 | Triagem (classificador) e política de decisão com guardrails | ⏳ planejado |
-| Orquestrador com pausa para humano (HITL) e notificação ao especialista | ⏳ planejado |
+| Compensação ao cliente (regras como linha de base; LLM só extrai fatos do histórico) | ⏳ planejado |
+| Orquestrador em duas trilhas (cliente e lote), com pausa para humano (HITL) e copiloto do especialista | ⏳ planejado |
 | Agente atendente e juiz da resposta | ⏳ planejado |
 | API de webhooks, simulador de tráfego e interface Streamlit | ⏳ planejado |
 
@@ -33,17 +34,26 @@ Ele recebe reclamações de **WhatsApp, e-mail e Reclame Aqui**, faz a triagem e
 flowchart TD
     A["WhatsApp · E-mail · Reclame Aqui"] --> B["Adaptadores → ticket padronizado"]
     B --> C["Classificador<br/>(intenção, sentimento, risco)"]
-    C --> D{"Política determinística<br/>AUTO · HITL · HARD_STOP"}
+
+    C --> D{"Trilha do cliente<br/>política: HARD_STOP · HITL · AUTO"}
     D -- "risco à saúde" --> H["Humano<br/>(Qualidade/Jurídico)"]
-    D -- "defeito" --> E["Contenção de lote<br/>(workflow)"]
-    E -- "taxa ≥ 50%" --> F["Bloqueio + alertas por template"]
-    E -- "taxa ≥ 50%" --> G["Agente investigador<br/>(só leitura)"]
-    F --> S["Dossiê ao especialista"]
-    G --> S
+    D -- "defeito, reembolso" --> R["Compensação<br/>(regras decidem; LLM só extrai fatos)"]
     D -- "rastreio, dúvidas" --> I["Agente atendente"]
+    R --> I
     I --> J["Juiz da resposta"]
     J --> K["Envio ao cliente<br/>(se juiz e política aprovarem)"]
+
+    C -- "todo defeito,<br/>mesmo com risco à saúde" --> E{"Trilha do lote<br/>contenção (workflow)"}
+    E -- "taxa < 50%" --> L["Só registra a taxa"]
+    E -- "taxa ≥ 50%" --> P(["em paralelo"])
+    P --> F["Bloqueio + alertas por template"]
+    P --> S["Dossiê ao especialista"]
+    P --> G["Agente investigador<br/>(só leitura)"]
+    G -. "anexa hipóteses depois" .-> S
+    S <--> CP["Copiloto do especialista<br/>(responde perguntas; humano decide)"]
 ```
+
+**Duas trilhas independentes.** Cada ticket responde a duas perguntas separadas: *o que responder a este cliente* (onde a saúde tem precedência) e *o que este ticket diz sobre o lote* (todo defeito conta). Com um roteamento único, uma reclamação de "bateria estufada" iria só para o humano e nunca dispararia a contenção, ou seja, os casos mais graves não bloqueariam o lote. O dossiê sai na hora da contenção, e as hipóteses do investigador, que levam de 50 a 130 s, são anexadas depois.
 
 ### Modelo, workflow ou agente?
 
@@ -57,8 +67,14 @@ Nem tudo que usa IA é um agente. Cada peça é descrita pelo que é:
 | Juiz da resposta | passo avaliador com LLM | não |
 | **Investigador de causa raiz** | **agente de LLM** | **sim**, escolhe quais análises fazer e quando parar |
 | **Atendente** | **agente de LLM** (ReAct) | **sim** |
+| Extrator de fatos do histórico (compensação) | passo de LLM no workflow | não, uma chamada sem ferramentas |
+| **Copiloto do especialista** | **agente de LLM** (modo de conversa do investigador) | **sim**, a cada pergunta |
 
 Os agentes têm **autonomia proporcional à reversibilidade**: podem ler e analisar livremente, mas ações irreversíveis (bloquear lote, alertar clientes, estornar) só acontecem por decisão do código determinístico.
+
+**Por que reembolso não é decidido por um agente.** Quem decide o remédio (reembolso, troca, cupom) e o valor é sempre a política em código, com limites por ação, por cliente e por dia. O LLM entra só onde a regra não alcança: ler o histórico em texto do cliente e devolver **fatos com a evidência citada** ("já recebeu compensação por este defeito: sim, conversa de 12/03"). Ele nunca escreve um valor em dinheiro, e uma evidência que não aparece no texto de origem manda o caso para um humano. Um agente de caso só entra se essa abordagem falhar por o histórico não caber no contexto do modelo, e isso será medido contra a regra sozinha.
+
+**Por que o agente do especialista é um copiloto.** O especialista de qualidade pode fazer perguntas sobre o dossiê, e o agente responde com as mesmas ferramentas de leitura do investigador. Confirmar a causa raiz e autorizar o recall continuam com o humano: recall é irreversível e tem implicação legal.
 
 ---
 
