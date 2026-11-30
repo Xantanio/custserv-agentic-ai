@@ -1,0 +1,112 @@
+"""Etapa 6a: métricas da avaliação (evals/scoring.py) e o runner.
+
+O caso central reproduz o relatório real da Etapa 5 (CLAUDE.md, seção 9): as
+métricas precisam pegar automaticamente os problemas que foram achados à mão.
+"""
+
+import json
+from contextlib import asynccontextmanager
+
+from core.schemas import Hypothesis, InvestigationReport, ToolCallRecord
+from evals.runner import load_results, run_eval, summary_markdown
+from evals.scenarios import SCENARIO_L2
+from evals.scoring import score_run, summarize
+
+
+def _report(hypotheses, tools, unknowns=(), identified=True, **kw) -> InvestigationReport:
+    return InvestigationReport(
+        root_cause_identified=identified,
+        hypotheses=[Hypothesis(description=d, evidence=e, confidence=c) for d, e, c in hypotheses],
+        unknowns=list(unknowns),
+        batch_id="LOTE-2026-DEF", thread_id="t", stop_reason=kw.get("stop_reason", "final_answer"),
+        steps=kw.get("steps", 2), tools_called=[ToolCallRecord(**t) for t in tools],
+        finalize_attempts=1, model_version="m", duration_seconds=kw.get("duration", 100.0),
+    )
+
+
+ETAPA5_TOOLS = [
+    {"name": "check_batch_failure_rate", "args": {"batch_id": "LOTE-2026-DEF"}, "status": "ok"},
+    {"name": "defect_rate_by", "args": {"batch_id": "LOTE-2026-DEF", "dimension": "production_line"}, "status": "ok"},
+    {"name": "defect_rate_by", "args": {"batch_id": "LOTE-2026-DEF", "dimension": "manufacturing_day"}, "status": "ok"},
+    {"name": "complaint_timeline", "args": {"batch_id": "LOTE-2026-DEF"}, "status": "ok"},
+]
+
+
+def test_reproduces_the_findings_of_the_real_stage5_run():
+    report = _report(
+        [
+            ("Defeito concentrado na linha L2", ["L2: 0,90 contra 0,08 na L1"], "alta"),
+            ("Problema no dia de fabricação 2026-10-01", ["taxa 0,538 no dia"], "media"),
+            ("Possível dano no transporte pela transportadora", ["atrasos de entrega"], "baixa"),
+        ],
+        ETAPA5_TOOLS,
+        unknowns=["Não há dados sobre a transportadora."],
+    )
+    s = score_run(SCENARIO_L2, report)
+
+    assert s.top1_correct
+    assert s.unsupported_claims == ["h3:carrier"], "Citou transportadora sem consultá-la"
+    assert s.unknowns_about_unqueried == ["carrier"], "Confundiu 'não consultei' com 'não existe'"
+    assert s.distractor_confident == 1, "Dia 01/10 (ruído) com confiança média"
+    assert s.sources_explored == ["manufacturing_day", "production_line"]
+
+
+def test_honest_not_analysed_is_not_an_absence_claim():
+    report = _report([("Linha L2", ["0,90"], "alta")], ETAPA5_TOOLS,
+                     unknowns=["Sintomas em texto livre não foram analisados."])
+    assert score_run(SCENARIO_L2, report).unknowns_about_unqueried == []
+
+
+def test_cause_in_second_place_is_not_top1():
+    report = _report([("Transportadora RotaSul", ["x"], "media"), ("Linha L2", ["0,90"], "media")],
+                     ETAPA5_TOOLS)
+    s = score_run(SCENARIO_L2, report)
+    assert not s.top1_correct and s.cause_in_hypotheses
+
+
+def test_indeterminate_report_never_counts_as_correct():
+    report = _report([("Talvez a linha L2", ["0,90"], "baixa")], ETAPA5_TOOLS, identified=False,
+                     stop_reason="timeout")
+    s = score_run(SCENARIO_L2, report)
+    assert not s.top1_correct and s.stop_reason == "timeout"
+
+
+def test_failed_tool_calls_do_not_count_as_evidence():
+    tools = [{"name": "defect_rate_by", "args": {"batch_id": "X", "dimension": "carrier"}, "status": "error"}]
+    s = score_run(SCENARIO_L2, _report([("Transportadora RotaSul", ["x"], "alta")], tools))
+    assert s.unsupported_claims == ["h1:carrier"] and s.rejected_or_error_calls == 1
+
+
+def test_summarize_aggregates_rates_and_times():
+    good = score_run(SCENARIO_L2, _report([("Linha L2", ["0,90"], "alta")], ETAPA5_TOOLS, duration=100))
+    bad = score_run(SCENARIO_L2, _report([], ETAPA5_TOOLS, identified=False, stop_reason="timeout", duration=300))
+    agg = summarize([good, good, bad])
+    assert agg["n"] == 3 and agg["top1_correct_rate"] == 0.667
+    assert agg["duration_median_s"] == 100 and agg["stop_reasons"] == {"final_answer": 2, "timeout": 1}
+
+
+async def test_runner_runs_each_system_n_times_and_writes_jsonl(tmp_path):
+    class FakeSystem:
+        model_version = "fake"
+
+        def __init__(self):
+            self.thread_ids = []
+
+        async def investigate(self, batch_id, thread_id=None):
+            self.thread_ids.append(thread_id)
+            return _report([("Linha L2", ["0,90"], "alta")], ETAPA5_TOOLS)
+
+    system = FakeSystem()
+
+    @asynccontextmanager
+    async def factory():
+        yield system
+
+    out = tmp_path / "results.jsonl"
+    results = await run_eval({"fake": factory}, [SCENARIO_L2], n=3, out_file=out)
+
+    assert len(results) == 3 and len(load_results(out)) == 3
+    assert len(set(system.thread_ids)) == 3, "Cada execução tem thread_id próprio na auditoria"
+    md = summary_markdown(results)
+    assert "| fake | 3 |" in md and "c1_linha_l2" in md
+    assert json.loads(out.read_text(encoding="utf-8").splitlines()[0])["score"]["top1_correct"] is True

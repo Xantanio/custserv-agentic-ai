@@ -60,7 +60,8 @@ omniops-ai/
 ├── agents/                        [ok]    SÓ agentes de LLM: decidem o próprio caminho, em laço (D25)
 │   ├── investigator.py            [ok]    investigador de causa raiz, autônomo e somente leitura (Etapa 5, D26)
 │   └── generalist.py              [novo]  atendente ReAct de contatos simples (Etapa 9)
-├── workflows/                     [novo]  caminho definido no código (LangGraph ou funções)
+├── workflows/                     [ok]    caminho definido no código (LangGraph ou funções)
+│   ├── statistical_baseline.py    [ok]    linha de base da investigação: Fisher unilateral + Holm (D31, D33)
 │   ├── state.py                         estado tipado do grafo
 │   ├── graph.py                         orquestrador (StateGraph, roteamento determinístico)
 │   ├── batch_containment.py             detecção e contenção do lote (determinístico)
@@ -68,6 +69,9 @@ omniops-ai/
 ├── integrations/                  [ok]    adaptadores para sistemas externos
 │   ├── mcp_tools.py               [ok]    adaptador MCP -> ferramentas LangChain, com lista de permitidas (D27)
 │   └── specialist_liaison.py      [novo]           enlace HITL com o especialista (Slack/Teams): publica dossiê e recebe a resposta
+├── evals/                         [ok]    avaliação dos componentes com modelo (D33)
+│   ├── scenarios.py, scoring.py, runner.py     cenários de causa conhecida, métricas, execução N vezes
+│   └── results/<data>_<rótulo>/                config.json, results.jsonl, summary.md (versionados)
 ├── classifiers/                   [novo]  modelo de classificação, não agente
 │   ├── triage.py                        interface TriageClassifier, TriageResult e implementações
 │   └── translation.py                   interface Translator e TranslatingClassifier (decorator)
@@ -83,9 +87,9 @@ omniops-ai/
 │   ├── policy_config.py           [ok]    limiares (lote: Etapa 2) · [novo] palavras-chave (Etapa 7)
 │   └── decision_engine.py         [novo]  política determinística (PolicyDecision; Etapa 7)
 ├── data/                          [ok]  customers.csv, batches.csv, orders.csv, historic_tickets.csv · [novo] units.csv
-├── scripts/                       [ok]  generate_synthetic_data.py, seed_db.py, run_investigation.py · [novo] simulate_traffic.py
+├── scripts/                       [ok]  generate_synthetic_data.py, seed_db.py, run_investigation.py, run_eval.py · [novo] simulate_traffic.py
 ├── ui/app.py                      [novo]  Streamlit
-├── tests/                         [ok]  test_phase1.py · [novo] mocks/*.json, test_flows.py, evals/
+├── tests/                         [ok]  testes unitários e de integração · [novo] mocks/*.json, test_flows.py
 ├── docker-compose.yml, Dockerfile, pyproject.toml, README.md, .env.example   [ok]
 ```
 
@@ -125,6 +129,7 @@ omniops-ai/
 | D30 | **Modo C: Ollama em contêiner Docker no próprio notebook, só CPU**, em `127.0.0.1:11434` (`docker run -d --name ollama -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama ollama/ollama`), para desenvolver quando o PC Windows ou a VPN não estão disponíveis. `LLM_TIMEOUT_SECONDS=300` no `.env` do notebook. **Números de latência para a Etapa 6 só valem no hardware alvo** (PC Windows) | Decidido em 2026-11-27, com o PC Windows desligado e a VPN ainda não configurada. Contêiner em vez do instalador oficial: não roda script de root, não deixa serviço residente e sai com `docker rm -f ollama`; o `127.0.0.1` evita expor um serviço sem autenticação na rede. Medido (i5-1145G7, 16 GB, Ollama 0.40.18, `qwen3:4b-instruct` Q4_K_M, `num_ctx` 4096): geração **8,8 tok/s** (igual à GPU com 34% de offload, D20); leitura de prompt **~24 tok/s**, o gargalo: ~1.500 tokens custam ~60 s |
 | D31 | **O investigador só continua como agente se superar uma linha de base determinística** na eval da Etapa 6. Linha de base: workflow que roda **todas** as dimensões de `defect_rate_by` (e `compare_factory_batches`), compara cada grupo com o resto por teste estatístico (ex.: Fisher exato, com correção para comparações múltiplas) e ordena as hipóteses. Mesmo relatório (`InvestigationReport`), mesmas métricas. Desfechos: agente supera → mantém; empate → fica a opção mais simples; agente perde → **arquitetura híbrida** (o workflow faz a triagem estatística e o LLM vira um passo que interpreta, explora sintomas em texto livre com `search_symptoms` e redige) | Com 6 ferramentas baratas e dados agregados, "rodar tudo" tende a vencer "escolher com inteligência": a escolha adaptativa só compensa quando executar tudo é caro ou o espaço de ações é aberto (texto livre, muitas fontes). Recomendação do "Building effective agents": a solução mais simples que resolve; autonomia só quando melhora o resultado. As ferramentas também cercam o agente: ele só acha causas nas dimensões que elas expõem. Decidido em 2026-11-28. Descartados: criar a linha de base só se o agente for mal (sem ela não há como saber); mudar para híbrido já (decidir antes de medir) |
 | D32 | **Segundo cenário de avaliação na Etapa 6: causa só visível em texto.** Um lote sintético novo cuja causa **não** aparece em nenhuma dimensão agregada (taxas por linha, dia, transportadora e semana sem diferença significativa), mas está em texto não estruturado: ex.: um registro de manutenção ("troca do fornecedor do separador em 28/09") e/ou um sintoma específico nas reclamações. Exige estender o gerador (D21, mantendo `SEED` e `uuid5`) e expor a fonte nova por **ferramenta de leitura** (ex.: busca em registros de manutenção, com `mask_pii` e orçamento de resposta). A linha de base (D31) falha **por construção**; mede-se se o agente encontra a causa. **Planejado, não desenhado:** detalhes (fonte, tabela, ferramenta) decididos no início da Etapa 6 | Com só o cenário 1 (causa estruturada), a eval só mostra onde a estatística vence. O cenário 2 testa a hipótese que justificaria o agente: ligar evidências heterogêneas e textuais que nenhuma regra antecipa. Resultado esperado e honesto: "no estruturado, a estatística vence; no não estruturado, o agente justifica o custo". Trade-off: a ferramenta nova leva o investigador a 7 ferramentas (o desenho para modelos pequenos pede ~6); avaliar fundir ou trocar ferramentas. Lembrete para dados reais: sem causa plantada, a eval exige incidentes históricos com causa confirmada. Decidido em 2026-11-28 |
+| D33 | **Infraestrutura de avaliação (Etapa 6a):** pacote `evals/` na raiz (cenários, métricas, runner), com testes em `tests/`; `scripts/run_eval.py` grava cada rodada em `evals/results/<data>_<rótulo>/` (`config.json` com modelo, `num_ctx`, `prompt_version`, commit e hardware; `results.jsonl` gravado a cada execução; `summary.md`), **versionado**. **N = 5** execuções por sistema e cenário. Linha de base em `workflows/statistical_baseline.py` com **`scipy.stats.fisher_exact`** (unilateral, grupo × resto da dimensão) e **Holm** implementado à mão (testado). Métricas por código, a partir do registro de ferramentas: acerto top-1 (regex da causa na hipótese 1 + `root_cause_identified`), afirmação sem evidência (hipótese cita fonte nunca consultada com sucesso), afirmação de ausência sobre fonte não consultada (só frases como "não há dados"), distrator com confiança média/alta, fontes exploradas, passos, chamadas, motivo de parada, tempo | Código de avaliação é código do projeto (importado pelo script e testado), não teste; por isso saiu de `tests/evals/`. scipy em vez de Fisher à mão: estatística própria é onde nascem bugs silenciosos, e ele entra de qualquer forma com o scikit-learn (Etapa 7). Resultados versionados porque são a evidência das decisões (D31). **Limites conhecidos das métricas:** reconhecem o assunto por palavra-chave (paráfrases escapam) e **não** verificam números contra os resultados das ferramentas nem generalização a partir de amostra (ver seção 9). Decidido em 2026-11-29 |
 
 ## 6. Modelo de dados e fórmulas
 
@@ -255,7 +260,7 @@ Agente de LLM **autônomo e somente leitura**, acionado quando a taxa do lote at
 - **Implementação (Etapa 5, D26–D28):** `agents/investigator.py`, grafo LangGraph `agent ↔ tools → finalize`; o modelo vem de `get_chat_model(role="investigator")` e as ferramentas do servidor MCP via `integrations/mcp_tools.py`, ambos injetados por `scripts/run_investigation.py`. O laço e o `finalize` são fases separadas; os metadados do relatório são preenchidos pelo código. Prompt versionado (`PROMPT_VERSION = investigator.prompt.v1`) e gravado na auditoria.
 - **Desenho para modelos pequenos (D19):** poucas ferramentas (até ~6), com nomes claros, argumentos simples e **respostas compactas** (agregados curtos, nunca tabelas grandes, para não estourar o contexto); instruções de sistema curtas e explícitas; temperatura 0; saída final validada pelo schema com **uma nova tentativa** em caso de erro; se falhar de novo, devolver relatório `causa indeterminada` em vez de inventar. Modelos pequenos tendem a escolher a ferramenta errada ou repetir chamadas: o limite de passos e a detecção de chamadas repetidas protegem contra laços inúteis.
 - **Controles:** lista fixa de ferramentas de leitura (verificada no construtor); limite de passos (8), de chamadas repetidas (2), de contexto (85% de `num_ctx`, porque acima disso o Ollama cortaria o prompt de sistema em silêncio) e de tempo (300 s); saída estruturada; cada chamada de ferramenta vai para `audit_events`; dados de ferramentas tratados como dados, não instruções.
-- **Avaliação (eval):** os dados sintéticos **plantam uma causa conhecida**: ≥ 90% das unidades defeituosas vêm da linha `L2`, com sintoma "bateria estufada", além de **distratores** (atrasos de transportadora, semana de compra). Critério de sucesso: a hipótese principal aponta `L2`; métricas secundárias: passos usados, ferramentas irrelevantes chamadas, alucinações (afirmação sem evidência). Comparar modelos locais entre si e, depois, com uma API externa. **Linha de base determinística obrigatória (D31):** a mesma eval roda um workflow que testa todas as dimensões e ordena por teste estatístico; o agente precisa superá-lo (acerto, afirmações sem evidência, uso de texto livre) para justificar a autonomia, considerando também o custo em tempo. **Dois cenários (D32):** (1) causa estruturada (`L2`, atual), onde a linha de base deve empatar ou vencer; (2) causa só visível em texto (ex.: registro de manutenção), onde a linha de base falha por construção e se mede se o agente encontra a causa.
+- **Avaliação (eval):** os dados sintéticos **plantam uma causa conhecida**: ≥ 90% das unidades defeituosas vêm da linha `L2`, com sintoma "bateria estufada", além de **distratores** (atrasos de transportadora, semana de compra). Critério de sucesso: a hipótese principal aponta `L2`; métricas secundárias: passos usados, ferramentas irrelevantes chamadas, alucinações (afirmação sem evidência). Comparar modelos locais entre si e, depois, com uma API externa. **Linha de base determinística obrigatória (D31):** a mesma eval roda um workflow que testa todas as dimensões e ordena por teste estatístico; o agente precisa superá-lo (acerto, afirmações sem evidência, uso de texto livre) para justificar a autonomia, considerando também o custo em tempo. **Dois cenários (D32):** (1) causa estruturada (`L2`, atual), onde a linha de base deve empatar ou vencer; (2) causa só visível em texto (ex.: registro de manutenção), onde a linha de base falha por construção e se mede se o agente encontra a causa. **Medido no cenário 1 (6a, 2026-11-29, GPU):** linha de base 5/5 em 0,1 s sem distratores; agente 5/5 em 109 s (mediana), mas com distrator confiante em 5/5 (seção 9).
 
 ### 8.3 Generalista ReAct — D14
 
@@ -309,7 +314,7 @@ Distinção do texto "Building effective agents" (Anthropic): *modelo de classif
 
 ## 9. Estado atual do código (auditoria de 2026-11-23; atualizada em 2026-11-27)
 
-**Existe:** `core/{config,database,schemas,policy_config,privacy,audit}.py` · `agents/investigator.py` · `integrations/mcp_tools.py` · `llm/{factory,testing}.py` · `mcp_server/{server,database_tools,inventory_tools,investigation_tools}.py` · `scripts/{generate_synthetic_data,seed_db,run_investigation}.py` · `data/*.csv` (incl. `units.csv`) · `tests/{conftest,test_phase1,test_mcp_transport,test_data_model,test_batch_rules,test_llm_factory,test_investigation_tools,test_privacy,test_investigator,test_mcp_tools}.py` · `tests/smoke/test_ollama_smoke.py` (opt-in, `-m ollama`) · `Dockerfile` · `docker-compose.yml` · `.env.example` · `.gitattributes` · `.agents/skills/*`.
+**Existe:** `core/{config,database,schemas,policy_config,privacy,audit}.py` · `agents/investigator.py` · `integrations/mcp_tools.py` · `workflows/statistical_baseline.py` · `evals/{scenarios,scoring,runner}.py` + `evals/results/` · `llm/{factory,testing}.py` · `mcp_server/{server,database_tools,inventory_tools,investigation_tools}.py` · `scripts/{generate_synthetic_data,seed_db,run_investigation,run_eval}.py` · `data/*.csv` (incl. `units.csv`) · `tests/{conftest,test_phase1,test_mcp_transport,test_data_model,test_batch_rules,test_llm_factory,test_investigation_tools,test_privacy,test_investigator,test_mcp_tools,test_statistical_baseline,test_eval_scoring}.py` · `tests/smoke/test_ollama_smoke.py` (opt-in, `-m ollama`) · `Dockerfile` · `docker-compose.yml` · `.env.example` · `.gitattributes` · `.agents/skills/*`.
 
 **Etapa 5 concluída (2026-11-27):** agente investigador com testes de dublê (20 em `tests/test_investigator.py` e `tests/test_mcp_tools.py`) e executado de ponta a ponta contra Ollama, MCP e Postgres reais no modo C (D30). Duas execuções de `run_investigation.py LOTE-2026-DEF`:
 
@@ -327,9 +332,25 @@ Nas duas, o 1º passo pediu 4 ferramentas em paralelo (`check_batch_failure_rate
 - **Tempo instável:** mesmo caminho, 300+ s × 214 s. No timeout, as evidências já coletadas são descartadas (o `finalize` não roda); avaliar um `finalize` com o que houver.
 - **Cache de prompt pouco reaproveitado** entre passos (prefixo comum de ~237 tokens no log do Ollama): na CPU, reler o prompt inteiro a cada passo domina o tempo. Investigar a causa (ordem/formato das mensagens, ferramentas em paralelo).
 
+**Etapa 6a concluída (2026-11-29):** harness de avaliação, linha de base estatística e medição de partida no cenário 1, no hardware alvo (PC Windows, RTX 3050 Laptop 4 GB, modo B, `qwen3:4b-instruct`, `num_ctx` 4096, `investigator.prompt.v1`). Resultados em `evals/results/20261129-2349_6a-partida/`.
+
+| sistema | n | acerto top-1 | c/ afirmação sem evidência | c/ distrator confiante | fontes exploradas | passos | chamadas | tempo mediano |
+|---|---|---|---|---|---|---|---|---|
+| linha de base | 5 | 5/5 | 0/5 | 0/5 | 5 de 6 | 0 | 6 | 0,1 s |
+| agente | 5 | 5/5 | 0/5 | **5/5** | 6 de 6 | 3 | 8 | 109 s (107–154) |
+
+Leitura: **no cenário estruturado, a linha de base vence** (mesmo acerto, sem ruído, ~1000× mais rápida), como a D31 previa; a decisão final espera os cenários 2 (6b) e a comparação de modelos (6d). Na GPU o agente explorou as 6 fontes (contra 2 passos na CPU, Etapa 5), não fez afirmação sem evidência e as execuções 3–5 saíram idênticas palavra por palavra. Sem Holm, a linha de base teria errado: a semana W42 tem p = 0,008 isolado (falso achado entre 14 testes).
+
+**Achados do agente para a 6c (melhorias), com evidência nos relatórios:**
+- **Distrator confiante em 5/5:** hipótese 2 sempre "dia de fabricação 2026-10-01" com confiança `media` por 0,538 × 0,50; numa execução o próprio texto diz "não há correlação com variação de dia específico". **A confiança contradiz o texto.**
+- **Contradição numérica:** "não há defeitos em L1 (defect_rate = 0.08)" (são 4). A métrica atual não pega.
+- **Generalização a partir de amostra:** "sintomas exclusivamente associados à linha L2" após ler 5 de 51 reclamações; a L1 tem 4 unidades defeituosas com outros sintomas. A métrica atual não pega.
+- **Custo:** ~109 s por investigação contra 0,1 s; o finalize e os 3 passos com histórico crescente dominam.
+- Métricas a acrescentar (6c): conferir números citados contra os resultados das ferramentas; detectar generalização a partir de `sample_defect_complaints`.
+
 **Testes de integração** (`@pytest.mark.integration`): usam o banco `<POSTGRES_DB>_test` (criado automaticamente, esquema recriado a cada execução, rollback por teste); são pulados se o Postgres não responder. Nunca tocam o banco de desenvolvimento.
 
-**Não existe:** `api/*` · `workflows/*` · `core/decision_engine.py` · `classifiers/*` · `ui/*` · `scripts/simulate_traffic.py` · `tests/mocks/*` · `tests/test_flows.py`.
+**Não existe:** `api/*` · `workflows/{state,graph,batch_containment,response_judge}.py` · `core/decision_engine.py` · `classifiers/*` · `ui/*` · `scripts/simulate_traffic.py` · `tests/mocks/*` · `tests/test_flows.py`.
 
 **Divergências a corrigir, em ordem:**
 
@@ -357,7 +378,7 @@ Cada etapa termina com testes passando, esta seção e a 9 atualizadas, a **tabe
 | 3 ✅ | `llm/factory.py` (Ollama; chat model falso para testes; smoke test opcional) | Abstração de provedor; testar código com LLM sem LLM |
 | 4 ✅ | `mcp_server/investigation_tools.py` com testes | Desenho de ferramentas para LLM: pequenas, tipadas, agregadas, seguras |
 | 5 ✅ | **Agente investigador v1** (`agents/investigator.py`; subgrafo em laço, orçamentos, `InvestigationReport`) rodando via `scripts/run_investigation.py` | Laço ReAct, tool calling, limites de autonomia, saída estruturada |
-| 6 | **Avaliar e melhorar o investigador:** eval contra a causa plantada (repetindo cada caso), métricas, **linha de base determinística (D31)** como comparação obrigatória e decisão registrada (manter agente, simplificar ou híbrido), **dois cenários (D32):** causa estruturada (`L2`) e causa só visível em texto (gerador + ferramenta de leitura nova), ajuste de prompt a partir dos achados da seção 9, comparação entre `qwen3:4b`, `qwen3:8b` (com offload parcial para CPU) e, depois, uma API externa | Como medir um agente; avaliação de sistemas não determinísticos; quando **não** usar um agente (linha de base, testes estatísticos, comparações múltiplas) |
+| 6 🚧 | **Avaliar e melhorar o investigador** (fatias: **6a ✅** harness + linha de base + medição do cenário 1 · 6b cenário 2 · 6c melhorias · 6d modelos e decisão D31): eval contra a causa plantada (repetindo cada caso), métricas, **linha de base determinística (D31)** como comparação obrigatória e decisão registrada (manter agente, simplificar ou híbrido), **dois cenários (D32):** causa estruturada (`L2`) e causa só visível em texto (gerador + ferramenta de leitura nova), ajuste de prompt a partir dos achados da seção 9, comparação entre `qwen3:4b`, `qwen3:8b` (com offload parcial para CPU) e, depois, uma API externa | Como medir um agente; avaliação de sistemas não determinísticos; quando **não** usar um agente (linha de base, testes estatísticos, comparações múltiplas) |
 | 7 | `core/policy_config.py`, `core/decision_engine.py` e classificador: `Fake` + lexical → NLI → treinado; tradução opcional; conjunto dourado e calibração | Camada determinística vs. modelo; fail-closed; ciclo de ML; avaliação por campo |
 | 8 | Orquestrador (`workflows/graph.py`, `workflows/state.py`), contenção de lote integrada (`workflows/batch_containment.py`), HITL, `integrations/specialist_liaison.py`; investigador acionado ao atingir 50% | Estado, roteamento condicional, pausa e retomada por `thread_id`, enlace HITL com o especialista |
 | 9 | Generalista ReAct (`agents/generalist.py`), com avaliação | Agente voltado ao cliente com menor privilégio |
@@ -375,7 +396,7 @@ Cada etapa termina com testes passando, esta seção e a 9 atualizadas, a **tabe
 - Commits em Conventional Commits: `<tipo>(<escopo>): <descrição no imperativo>` (skill `git-commit-formatter`).
 - Nenhuma credencial no código; tudo via `core/config.py`. `.env.example` documenta toda variável e porta (skills `secrets-guard` e `docker-health-check`).
 - Efeitos externos são idempotentes e registram evento de auditoria.
-- Testes de agentes usam o chat model falso; avaliações (evals) ficam em `tests/evals/` e podem rodar contra o Ollama real sob marcador opcional.
+- Testes de agentes usam o chat model falso. Avaliações (evals) ficam no pacote `evals/` (código do projeto, testado em `tests/`) e rodam contra o Ollama real por `scripts/run_eval.py`; cada rodada vira um diretório versionado em `evals/results/` (D33).
 
 ## 12. Comandos
 
@@ -389,6 +410,7 @@ python scripts/generate_synthetic_data.py  # regenera data/*.csv
 python scripts/seed_db.py                  # popula o Postgres a partir dos CSVs
 pytest -m ollama -s                        # smoke test contra o Ollama real (opt-in)
 python scripts/run_investigation.py LOTE-2026-DEF [--timeout 900] [--json]   # investigador real
+python scripts/run_eval.py --n 5 --hardware "..." [--systems baseline,agent]    # avaliação (D33)
 ```
 
 Portas: API 8000 · MCP 8001 · Streamlit 8501 · Postgres 5432 · Ollama 11434 (padrão).

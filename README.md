@@ -18,7 +18,8 @@ Ele recebe reclamações de **WhatsApp, e-mail e Reclame Aqui**, faz a triagem e
 | Servidor MCP (HTTP) com ferramentas de consulta e de investigação, só leitura | ✅ pronto |
 | Camada de LLM trocável por configuração (Ollama local ou API compatível com OpenAI) | ✅ pronto |
 | **Agente investigador** de causa raiz (só leitura, com limites de passos, tempo e contexto) | ✅ pronto |
-| Avaliação do investigador e comparação entre modelos | ⏳ planejado |
+| Avaliação do investigador contra uma **linha de base estatística** (cenário 1) | ✅ pronto |
+| Cenário 2 de avaliação (causa só em texto), melhorias e comparação entre modelos | 🚧 em andamento |
 | Triagem (classificador) e política de decisão com guardrails | ⏳ planejado |
 | Orquestrador com pausa para humano (HITL) e notificação ao especialista | ⏳ planejado |
 | Agente atendente e juiz da resposta | ⏳ planejado |
@@ -106,6 +107,9 @@ pytest -m ollama -s
 
 # 5. O agente investigador, de ponta a ponta (Ollama + MCP + Postgres)
 python scripts/run_investigation.py LOTE-2026-DEF
+
+# 6. Avaliação: agente × linha de base estatística, N execuções cada
+python scripts/run_eval.py --n 5 --hardware "descrição da máquina"
 ```
 
 **Exemplo:** a ferramenta de investigação aponta a causa plantada.
@@ -137,13 +141,25 @@ Conclusão: causa identificada
 
 O resultado ainda não é perfeito, e isso é o ponto de partida da próxima etapa. Na mesma execução, o modelo deu confiança média a uma variação por dia que é ruído e citou a transportadora sem consultá-la. Com 300 s de orçamento, outra execução parou por tempo e devolveu "causa indeterminada" em vez de inventar. A Etapa 6 mede isso com repetições, em vez de ajustar o prompt com base em uma execução.
 
+### O agente vale o custo? Avaliação contra uma linha de base
+
+Um agente só se justifica se fizer melhor que a solução mais simples. A linha de base é um **workflow sem LLM**: roda todas as quebras, compara cada grupo com o resto do lote por teste exato de Fisher e corrige para comparações múltiplas (Holm). Os dois usam as mesmas ferramentas e produzem o mesmo relatório; as métricas são calculadas por código. Cenário 1 (causa estruturada, linha L2), 5 execuções cada, `qwen3:4b-instruct` numa RTX 3050 de 4 GB:
+
+| sistema | acerto da hipótese principal | afirmação sem evidência | distrator com confiança média/alta | tempo mediano |
+|---|---|---|---|---|
+| linha de base estatística | 5/5 | 0/5 | 0/5 | **0,1 s** |
+| agente | 5/5 | 0/5 | **5/5** | 109 s |
+
+Com a causa em dados estruturados, **a estatística vence**: mesmo acerto, sem dar peso a ruído, mil vezes mais rápida. Sem a correção de Holm, ela também teria errado: a semana de compra W42 tem p = 0,008 isoladamente, um falso achado entre 14 testes. O próximo passo (cenário 2) é uma causa visível só em texto, onde a linha de base falha por construção e o agente precisa provar seu valor. Resultados completos em [`evals/results/`](evals/results/).
+
 ---
 
 ## Estrutura
 
 ```text
 agents/          🚧 agentes de LLM: investigador ✅, atendente ⏳
-workflows/       ⏳ orquestrador LangGraph, contenção de lote, juiz da resposta
+workflows/       🚧 linha de base estatística ✅; orquestrador, contenção de lote e juiz ⏳
+evals/           ✅ cenários com causa conhecida, métricas, execução repetida e resultados
 integrations/    🚧 adaptador MCP → LangChain (pronto) e notificação ao especialista (planejado)
 classifiers/     ⏳ classificador de triagem
 api/  ui/        ⏳ webhooks e interface
@@ -151,7 +167,7 @@ llm/             ✅ fábrica de modelos por papel e dublê para testes
 mcp_server/      ✅ servidor MCP e ferramentas (consulta, contenção, investigação)
 core/            ✅ configuração, modelo de dados, contratos, política, privacidade, auditoria
 data/            ✅ dados sintéticos reprodutíveis
-scripts/         ✅ geração de dados, carga do banco e execução do investigador
+scripts/         ✅ geração de dados, carga do banco, execução do investigador e avaliação
 tests/           ✅ testes unitários, de integração e smoke test do LLM
 ```
 

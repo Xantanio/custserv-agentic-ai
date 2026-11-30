@@ -23,6 +23,7 @@ dependencies = [
     "langchain>=0.1.13",
     "langchain-core>=0.1.33",
     "langchain-ollama>=1.2,<2",
+    "scipy>=1.13,<2",
     "mcp>=2,<3",
     "httpx>=0.27.0",
     "streamlit>=1.32.0",
@@ -42,7 +43,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "api*", "agents*", "mcp_server*", "ui*", "llm*", "integrations*", "workflows*", "classifiers*"]
+include = ["core*", "api*", "agents*", "mcp_server*", "ui*", "llm*", "integrations*", "workflows*", "classifiers*", "evals*"]
 exclude = ["data*", "tests*", "docs*", "scripts*"]
 
 [tool.pytest.ini_options]

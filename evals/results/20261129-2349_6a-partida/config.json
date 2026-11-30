@@ -1,0 +1,22 @@
+{
+  "started_at_utc": "20261129-2349",
+  "git_commit": "441c41d",
+  "systems": [
+    "baseline",
+    "agent"
+  ],
+  "scenarios": [
+    "c1_linha_l2"
+  ],
+  "n": 5,
+  "agent": {
+    "model_version": "ollama:qwen3:4b-instruct",
+    "num_ctx": 4096,
+    "temperature": 0.0,
+    "reasoning": null,
+    "prompt_version": "investigator.prompt.v1",
+    "timeout_seconds": 300.0
+  },
+  "baseline": "baseline:fisher-holm-v1",
+  "hardware": "PC Windows, RTX 3050 Laptop 4GB, modo B"
+}
