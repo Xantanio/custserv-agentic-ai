@@ -33,7 +33,10 @@ INVESTIGATOR_TOOLS: tuple[str, ...] = (
     "search_symptoms",
     "sample_defect_complaints",
 )
-TOOLSET_VERSION = "investigator.tools.v3"  # v3 (6c.1): descrições sem termos-resposta (D35)
+# v3 (6c.1): descrições sem termos-resposta (D35).
+# v4 (6c, hipótese B): `search_symptoms` sem a referência a `sample_defect_complaints`, que o
+#     modelo de 4B leu como roteiro (amostra -> busca -> conclusão). Única mudança da rodada.
+TOOLSET_VERSION = "investigator.tools.v4"
 
 Dimension = Literal["production_line", "manufacturing_day", "carrier", "purchase_week"]
 DIMENSIONS: tuple[str, ...] = get_args(Dimension)

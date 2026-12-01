@@ -29,9 +29,10 @@ SOURCES: dict[str, list[str]] = {
     "carrier": [r"transportadora", r"rotasul", r"transvale", r"expressonorte"],
     "purchase_week": [r"semanas? de compra", r"semanas? da compra", r"promo", r"\b\d{4}-W\d{2}\b"],
     "history": [r"lotes? anterior", r"setembro", r"LOTE-2026-SEP", r"outros lotes"],
-    "symptoms": [r"estufad", r"inchad", r"sintoma", r"descarreg", r"autonomia", r"segura (mais )?carga"],
+    "symptoms": [r"estufad", r"inchad", r"sintoma", r"descarreg", r"autonomia", r"segura (mais )?carga",
+                 r"trincad", r"rachad", r"quebrad", r"pancada"],
     "production_log": [r"fornecedor", r"separador", r"manuten", r"registros? de produ", r"queda de energia",
-                       r"calibra", r"auditoria", r"esteira"],
+                       r"calibra", r"auditoria", r"esteira", r"\bcola\b"],
 }
 
 

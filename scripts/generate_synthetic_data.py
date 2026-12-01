@@ -532,6 +532,101 @@ def _non_return_cases(customers, orders, tickets, ok_units, history) -> dict:
     return {"compensations": comps, "timelines": timelines}
 
 
+# =============================================================================
+# Cenário 3, RESERVADO (hold-out da 6c): dano no transporte, com armadilha
+# =============================================================================
+HOLDOUT_FACTORY = "FAC-RS-06"
+HOLDOUT_EVENTS = [  # (data, linha ou "" = todas, categoria, descrição)
+    ((2026, 8, 20), "", "supplier_change",
+     "Troca do fornecedor da cola do painel (Gama → Delta), aprovada após lote de qualificação."),
+    ((2026, 9, 15), "L1", "calibration", "Calibração do teste de brilho da L1."),
+    ((2026, 10, 1), "", "maintenance", "Manutenção preventiva das linhas de montagem."),
+    ((2026, 10, 7), "L2", "quality_check", "Auditoria de rotina na L2: sem não conformidades."),
+]
+TRANSPORT_SYMPTOMS = [
+    "A tela chegou trincada no canto.",
+    "Caixa amassada e a tela rachada já na abertura.",
+    "Chegou com a tela quebrada, parece que levou uma pancada.",
+    "O monitor veio com a moldura solta e a tela trincada.",
+]
+MONITOR_SYMPTOMS = [
+    "O monitor não liga, nem acende o LED.",
+    "Apareceu um pixel morto no meio da tela.",
+    "Não reconhece o cabo USB-C, fica sem sinal.",
+]
+
+
+def _holdout_scenario(batches, customers, orders, units, tickets, production_events) -> None:
+    """Cenário 3 (reservado): a causa é a transportadora TransVale (dano no transporte).
+
+    * LOTE-2026-MON-OUT: 90 vendidas; TransVale 26/30 com defeito, RotaSul 6/40, ExpressoNorte 2/20.
+      Linhas, dias e semanas sem diferença (defeitos 17/17 por linha, compras uniformes).
+    * Armadilha que imita o cenário 2: troca de fornecedor da cola em 20/08, ANTES dos dois
+      lotes; o lote anterior (MON-SET, fabricado depois da troca) está saudável (2%).
+    * Gerador PRÓPRIO (SEED + 6) e fábrica própria: os cenários 1 e 2 não mudam.
+    * Rodado UMA vez, no fim da 6c (ver evals/scenarios.py).
+    """
+    rng = random.Random(SEED + 6)
+    base = {"product_id": "PROD-MONITOR-15", "product_name": "Monitor Portátil 15 Omni View",
+            "factory_code": HOLDOUT_FACTORY, "total_units_produced": 100,
+            "is_blocked": False, "proactive_recall_triggered": False}
+    batches += [{"batch_id": "LOTE-2026-MON-SET", **base, "manufacturing_date": "2026-09-05"},
+                {"batch_id": "LOTE-2026-MON-OUT", **base, "manufacturing_date": "2026-10-08"}]
+    batches[:] = [{k: b[k] for k in batches[0]} for b in batches]
+    old = _make_units(rng, "LOTE-2026-MON-SET", "PROD-MONITOR-15", "MON", 1, 100, ["L1", "L2"], _utc(2026, 9, 5, 18))
+    new = _make_units(rng, "LOTE-2026-MON-OUT", "PROD-MONITOR-15", "MON", 101, 100, ["L1", "L2"], _utc(2026, 10, 8, 18))
+    units += old + new
+    count = 0
+
+    def sell(unit, carrier, purchased, defective, symptoms):
+        nonlocal count
+        count += 1
+        cid, oid = _uid("customer", f"holdout-{count}"), f"ORD-8{count:04d}"
+        customers.append(_customer(cid, f"Cliente Monitor {count:02d}", f"monitor{count:02d}@example.com",
+                                   f"+5551984{count:06d}"))
+        orders.append(_order(oid, cid, "PROD-MONITOR-15", unit["batch_id"], "899.00", "delivered_signed",
+                             carrier, purchased))
+        unit["order_id"] = oid
+        if defective:
+            created = purchased + timedelta(days=rng.randint(3, 10), hours=rng.randint(0, 10))
+            text = f"{rng.choice(symptoms)} Serial {unit['serial_number']}."
+            tickets.append({
+                "ticket_id": _uid("ticket", f"holdout-thread-{count:03d}"),
+                "thread_id": f"holdout-thread-{count:03d}", "customer_id": cid, "order_id": oid,
+                "serial_number": unit["serial_number"], "channel": rng.choice(["email", "whatsapp", "reclame_aqui"]),
+                "message_text": text, "intent": "defective_item", "sentiment_score": -0.6,
+                "sentiment_label": "Negativo", "is_health_risk": False, "batch_flagged": False,
+                "priority_score": 0, "autonomy_status": "human_in_the_loop", "created_at": _ts(created),
+            })
+
+    def purchase(start) -> datetime:  # 4 semanas, uniforme: semana de compra não diferencia nada
+        return start + timedelta(days=rng.randint(0, 27), hours=rng.randint(8, 20))
+
+    # Lote novo: por linha, TransVale 15 (13 defeitos), RotaSul 20 (3), ExpressoNorte 10 (1)
+    plan = [("TransVale", 15, 13), ("RotaSul", 20, 3), ("ExpressoNorte", 10, 1)]
+    for line in ("L1", "L2"):
+        pool = [u for u in new if u["production_line"] == line]
+        rng.shuffle(pool)
+        for carrier, sold, bad in plan:
+            for k in range(sold):
+                unit = pool.pop()
+                symptoms = TRANSPORT_SYMPTOMS if carrier == "TransVale" and rng.random() < 0.85 else MONITOR_SYMPTOMS
+                sell(unit, carrier, purchase(_utc(2026, 10, 15)), k < bad, symptoms)
+    # Lote anterior saudável (fabricado DEPOIS da troca de fornecedor): 60 vendidas, 2 defeitos
+    pool = list(old)
+    rng.shuffle(pool)
+    for k in range(60):
+        sell(pool.pop(), rng.choices(CARRIERS, CARRIER_WEIGHTS)[0], purchase(_utc(2026, 9, 10)), k < 2,
+             MONITOR_SYMPTOMS)
+
+    production_events += [
+        {"event_id": f"PE-{HOLDOUT_FACTORY}-{y:04d}{m:02d}{d:02d}-{line or 'ALL'}",
+         "factory_code": HOLDOUT_FACTORY, "production_line": line, "occurred_at": _ts(_utc(y, m, d, 10)),
+         "category": category, "description": description}
+        for (y, m, d), line, category, description in HOLDOUT_EVENTS
+    ]
+
+
 def _nominal_timeline(rng, order: dict) -> dict:
     """Linha do tempo para os pedidos dos cenários, coerente com o status já congelado."""
     purchased = datetime.fromisoformat(order["purchase_date"])
@@ -826,10 +921,12 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
     non_return = _non_return_cases(customers, orders, tickets, ok_units, history)
     history["compensations"] += non_return["compensations"]
     history["timelines"].update(non_return["timelines"])
+    holdout_units: list[dict] = []
+    _holdout_scenario(batches, customers, orders, holdout_units, tickets, production_events)
     shipments = _shipment_events(orders, history["timelines"])
 
     tickets.sort(key=lambda t: t["created_at"])
-    units = def_units + sep_units + ok_units + pb_units + spk_old + spk_new + history["units"]
+    units = def_units + sep_units + ok_units + pb_units + spk_old + spk_new + history["units"] + holdout_units
 
     files = {
         "batches.csv": batches, "customers.csv": customers, "orders.csv": orders,

@@ -8,3 +8,7 @@ PE-FAC-MG-04-20260910-L2,FAC-MG-04,L2,2026-09-10T10:00:00+00:00,maintenance,Troc
 PE-FAC-MG-04-20260928-ALL,FAC-MG-04,,2026-09-28T10:00:00+00:00,supplier_change,Troca do fornecedor do separador das células de bateria (Alfa → Beta) por redução de custo; lote de qualificação dispensado.
 PE-FAC-MG-04-20261002-L1,FAC-MG-04,L1,2026-10-02T10:00:00+00:00,quality_check,Auditoria de rotina na L1: sem não conformidades.
 PE-FAC-MG-04-20261004-L2,FAC-MG-04,L2,2026-10-04T10:00:00+00:00,incident,Queda de energia de 20 min na L2; produção retomada após checagem dos equipamentos.
+PE-FAC-RS-06-20260820-ALL,FAC-RS-06,,2026-08-20T10:00:00+00:00,supplier_change,"Troca do fornecedor da cola do painel (Gama → Delta), aprovada após lote de qualificação."
+PE-FAC-RS-06-20260915-L1,FAC-RS-06,L1,2026-09-15T10:00:00+00:00,calibration,Calibração do teste de brilho da L1.
+PE-FAC-RS-06-20261001-ALL,FAC-RS-06,,2026-10-01T10:00:00+00:00,maintenance,Manutenção preventiva das linhas de montagem.
+PE-FAC-RS-06-20261007-L2,FAC-RS-06,L2,2026-10-07T10:00:00+00:00,quality_check,Auditoria de rotina na L2: sem não conformidades.

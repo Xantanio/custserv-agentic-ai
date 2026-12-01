@@ -17,7 +17,7 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 
 from agents.investigator import FINALIZE_PROMPT, RETRY_PROMPT, SYSTEM_PROMPT
 from core.schemas import InvestigationDraft
-from evals.scenarios import SCENARIOS
+from evals.scenarios import ALL_SCENARIOS, SCENARIOS
 from integrations.mcp_tools import open_mcp_tools
 from mcp_server import investigation_tools as it
 
@@ -40,9 +40,9 @@ async def _model_visible_texts(mcp_base_url: str) -> dict[str, str]:
     return texts
 
 
-@pytest.mark.parametrize("scenario_id", sorted(SCENARIOS))
+@pytest.mark.parametrize("scenario_id", sorted(ALL_SCENARIOS))
 async def test_nothing_the_model_sees_leaks_scenario_answers(mcp_base_url, scenario_id):
-    scenario = SCENARIOS[scenario_id]
+    scenario = ALL_SCENARIOS[scenario_id]
     assert scenario.leak_terms, "Todo cenário precisa declarar seus termos-resposta"
     leaks = [
         f"{where}: '{term}'"

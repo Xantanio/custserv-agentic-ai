@@ -191,3 +191,20 @@ def test_keep_awake_applies_and_restores():
         assert mode
         if sys.platform == "win32":
             assert mode.startswith("windows:"), "No Windows o bloqueio de suspensão deve ser aplicado"
+
+
+def test_git_commit_marks_uncommitted_changes(tmp_path):
+    """O config.json da rodada precisa denunciar código não commitado (sufixo -dirty)."""
+    import subprocess
+
+    from scripts.run_eval import _git_commit
+
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / "a.txt").write_text("1")
+    subprocess.run(git + ["add", "a.txt"], cwd=tmp_path, check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "x"], cwd=tmp_path, check=True)
+    clean = _git_commit(tmp_path)
+    assert clean and not clean.endswith("-dirty")
+    (tmp_path / "a.txt").write_text("2")
+    assert _git_commit(tmp_path) == f"{clean}-dirty"

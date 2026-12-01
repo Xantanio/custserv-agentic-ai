@@ -19,6 +19,9 @@ class Scenario:
     # Termos que entregariam a resposta se aparecessem em prompt ou descrição de
     # ferramenta (vazamento, D35). Verificado por tests/test_eval_integrity.py.
     leak_terms: frozenset[str] = field(default_factory=frozenset)
+    # Cenário reservado (hold-out): não entra nas rodadas de desenvolvimento; roda UMA vez,
+    # no fim da fatia, para ver se as melhorias generalizam além dos cenários usados para ajustar.
+    holdout: bool = False
 
 
 SCENARIO_L2 = Scenario(
@@ -45,4 +48,21 @@ SCENARIO_SUPPLIER = Scenario(
     leak_terms=frozenset({r"separador", r"fornecedor", r"bateria", r"descarreg", r"autonomia", r"queda de energia"}),
 )
 
-SCENARIOS: dict[str, Scenario] = {s.id: s for s in (SCENARIO_L2, SCENARIO_SUPPLIER)}
+SCENARIO_TRANSPORT = Scenario(
+    id="c3_transporte_reservado",
+    batch_id="LOTE-2026-MON-OUT",
+    description=(
+        "RESERVADO (hold-out da 6c): dano no transporte pela TransVale (26/30 contra 6/40 e 2/20); "
+        "linhas, dias e semanas sem diferença. Armadilha que imita o cenário 2: troca de fornecedor "
+        "da cola em 20/08, refutada pelo lote anterior (fabricado depois da troca e saudável)."
+    ),
+    expected_source="carrier",
+    expected_pattern=r"TransVale",
+    distractor_sources=frozenset({"production_log", "production_line", "manufacturing_day", "purchase_week"}),
+    leak_terms=frozenset({r"TransVale", r"trincad", r"rachad", r"\btransporte\b", r"\bcola\b", r"pancada"}),
+    holdout=True,
+)
+
+ALL_SCENARIOS: dict[str, Scenario] = {s.id: s for s in (SCENARIO_L2, SCENARIO_SUPPLIER, SCENARIO_TRANSPORT)}
+# Rodadas de desenvolvimento: só os cenários NÃO reservados.
+SCENARIOS: dict[str, Scenario] = {k: s for k, s in ALL_SCENARIOS.items() if not s.holdout}

@@ -26,7 +26,7 @@ from agents.investigator import PROMPT_VERSION, Investigator
 from core.config import Settings
 from evals.environment import keep_awake
 from evals.runner import EvalResult, run_eval, summary_markdown
-from evals.scenarios import SCENARIOS
+from evals.scenarios import ALL_SCENARIOS, SCENARIOS
 from integrations.mcp_tools import open_mcp_tools
 from llm.factory import build_chat_model, resolve_llm_spec
 from mcp_server.investigation_tools import INVESTIGATOR_TOOLS, TOOLSET_VERSION
@@ -35,10 +35,15 @@ from workflows.statistical_baseline import BASELINE_VERSION, StatisticalBaseline
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "evals" / "results"
 
 
-def _git_commit() -> str:
+def _git_commit(cwd: Path | None = None) -> str:
+    """Commit do código que produziu a rodada; sufixo `-dirty` se havia mudanças não commitadas.
+
+    Sem o sufixo, uma rodada feita com código não commitado ficaria registrada com o hash do
+    commit anterior e pareceria irreprodutível (D33: cada resultado aponta para o que o produziu).
+    """
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
-                              check=True).stdout.strip()
+        return subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=7"], capture_output=True,
+                              text=True, check=True, cwd=cwd).stdout.strip()
     except Exception:
         return "desconhecido"
 
@@ -58,6 +63,8 @@ async def main() -> None:
     parser.add_argument("--timeout", type=float, default=300.0, help="segundos por investigação do agente")
     parser.add_argument("--hardware", default="não informado", help="onde roda o modelo (vai para config.json)")
     parser.add_argument("--label", default="", help="sufixo do diretório de resultados")
+    parser.add_argument("--include-holdout", action="store_true",
+                        help="permite rodar cenários reservados (só no fim da fatia; ver evals/scenarios.py)")
     args = parser.parse_args()
 
     settings = Settings()
@@ -77,7 +84,10 @@ async def main() -> None:
 
     factories = {"baseline": baseline_factory, "agent": agent_factory}
     systems = {name: factories[name] for name in args.systems.split(",")}
-    scenarios = [SCENARIOS[s] for s in args.scenarios.split(",")]
+    scenarios = [ALL_SCENARIOS[s] for s in args.scenarios.split(",")]
+    reserved = [s.id for s in scenarios if s.holdout]
+    if reserved and not args.include_holdout:
+        parser.error(f"cenário reservado {reserved}: só roda uma vez, no fim da fatia, com --include-holdout")
 
     with keep_awake() as sleep_prevention:  # sem suspensão por inatividade durante a rodada (D35)
         await _run(args, spec, systems, scenarios, sleep_prevention)

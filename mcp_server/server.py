@@ -207,8 +207,7 @@ async def complaint_timeline(batch_id: str) -> str:
 @mcp.tool(annotations=READ_ONLY)
 async def search_symptoms(batch_id: str, term: str) -> str:
     """Conta reclamações e unidades do lote cujo texto cita um termo, por linha de
-    produção, com até 3 exemplos mascarados. Use um termo que você viu nas reclamações
-    (sample_defect_complaints), para medir quantas unidades têm aquele sintoma.
+    produção, com até 3 exemplos mascarados.
     """
     return _dump(await _search_symptoms(batch_id=batch_id, term=term))
 

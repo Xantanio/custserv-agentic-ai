@@ -21,6 +21,8 @@ EVAL_BATCHES = {"LOTE-2026-DEF", "LOTE-2026-SEP", "LOTE-2026-SPK-AGO", "LOTE-202
 EVAL_FACTORIES = {"FAC-SP-01", "FAC-MG-04"}
 
 # Calculado em 2026-12-01 sobre os CSVs da 6c.1 (commit e677e0c), antes dos dados de histórico.
+# Em 2026-12-02 os eventos passaram a ser filtrados pelas fábricas avaliadas (o cenário 3 traz
+# eventos de outra fábrica); o valor não mudou, porque até então só havia eventos dessas duas.
 EXPECTED_FINGERPRINT = "35f6d5f6b8856fbdb6ad5da8b478b4c57cc2db35b1321cf80b751f0efefb83b2"
 
 ORDER_COLS = ["order_id", "customer_id", "product_id", "batch_id", "order_value",
@@ -50,7 +52,9 @@ def scenario_fingerprint(data_dir: Path = DATA_DIR) -> str:
                       for t in _read("historic_tickets.csv", data_dir)
                       if t["order_id"] in order_ids or t["serial_number"] in serials),
                      key=lambda t: t["ticket_id"])
-    events = sorted(_read("production_events.csv", data_dir), key=lambda e: e["event_id"])
+    # Só eventos das fábricas avaliadas: `production_log` filtra pela fábrica do lote.
+    events = sorted((e for e in _read("production_events.csv", data_dir) if e["factory_code"] in EVAL_FACTORIES),
+                    key=lambda e: e["event_id"])
     canonical = json.dumps(
         {"batches": batches, "units": units, "orders": orders, "tickets": tickets, "events": events},
         sort_keys=True, ensure_ascii=False,
