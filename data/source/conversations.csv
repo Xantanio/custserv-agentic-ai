@@ -1,0 +1,28 @@
+conversation_id,opening_message_id,outcome,outcome_amount,seq,author,text
+C01,F01,replacement_approved,,2,agent,Olá! Sinto muito pelo problema. Pode me enviar um vídeo mostrando o defeito?
+C01,F01,replacement_approved,,3,customer,"mandei o vídeo agora, o lado esquerdo não sai som nenhum"
+C01,F01,replacement_approved,,4,agent,Obrigado. Confirmamos o defeito e aprovamos a troca. A coleta será agendada em até 2 dias úteis.
+C02,D09,coupon_promised_only,30.00,2,agent,Pedimos desculpas pelo atraso. O pedido foi reprogramado para entrega em 2 dias úteis.
+C02,D09,coupon_promised_only,30.00,3,customer,"ok, mas isso me atrapalhou bastante"
+C02,D09,coupon_promised_only,30.00,4,agent,"Entendemos. Como compensação, vamos enviar um cupom de R$ 30 para a sua próxima compra."
+C02,D09,coupon_promised_only,30.00,5,customer,"tá bom, obrigado"
+C03,R01,refund_approved,,2,agent,"Recebemos sua solicitação. Como o produto está lacrado e dentro do prazo de 7 dias, o reembolso será feito assim que recebermos a devolução."
+C03,R01,refund_approved,,3,customer,"perfeito, já postei nos correios hoje"
+C03,R01,refund_approved,,4,agent,Recebemos o produto. O estorno aparece na fatura em até 2 ciclos.
+C04,F04,replacement_rejected,,2,agent,"Analisamos as fotos. A mancha na tela parte de uma trinca no canto, típica de impacto, que não é coberta pela garantia."
+C04,F04,replacement_rejected,,3,customer,mas eu não deixei cair!
+C04,F04,replacement_rejected,,4,agent,"Entendo. Podemos encaminhar para a assistência técnica autorizada, com orçamento de reparo, se preferir."
+C05,D02,none,,2,agent,Abrimos uma solicitação com a transportadora e retornamos em até 48 horas.
+C05,D02,none,,3,customer,Já se passaram 3 dias e ninguém retornou.
+C05,D02,none,,4,agent,Pedimos desculpas pela demora. A transportadora informou nova previsão para amanhã. Vamos acompanhar até a entrega.
+C06,R02,coupon_approved,20.00,2,agent,Podemos ajudar! Qual o motivo da devolução?
+C06,R02,coupon_approved,20.00,3,customer,"não gostei do som, achei abafado"
+C06,R02,coupon_approved,20.00,4,agent,"O prazo de arrependimento já passou, mas podemos oferecer um cupom de R$ 20 como cortesia."
+C06,R02,coupon_approved,20.00,5,customer,melhor que nada
+C07,R12,none,,2,agent,"O estorno foi solicitado à operadora do cartão. Dependendo da data de fechamento, aparece em até 2 faturas."
+C07,R12,none,,3,customer,"ah entendi, vou esperar então"
+C08,T13,none,,2,agent,"Registramos a contestação com a transportadora. Uma nova tentativa de entrega está marcada para amanhã, das 8h às 18h."
+C08,T13,none,,3,customer,"ok, vou deixar alguém em casa"
+C09,D10,coupon_approved,30.00,2,agent,Pedimos desculpas pelo atraso. Já cobramos a transportadora e o pedido sai para entrega amanhã.
+C09,D10,coupon_approved,30.00,3,agent,"Também registramos um cupom de R$ 30 na sua conta, válido por 60 dias."
+C09,D10,coupon_approved,30.00,4,customer,obrigado pelo retorno

@@ -119,6 +119,8 @@ class AuditKind(str, enum.Enum):
 # Models
 # -----------------------------------------------------------------------------
 class Customer(Base):
+    """Identificação do cliente. Atributos de relacionamento são derivados (D38)."""
+
     __tablename__ = "customers"
 
     customer_id: Mapped[uuid.UUID] = mapped_column(
@@ -127,14 +129,8 @@ class Customer(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     phone: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
-    tier: Mapped[CustomerTier] = mapped_column(
-        SQLEnum(CustomerTier, native_enum=False), nullable=False, default=CustomerTier.REGULAR
-    )
-    lifetime_value: Mapped[Decimal] = mapped_column(
-        Numeric(10, 2), nullable=False, default=Decimal("0.00")
-    )
-    total_orders: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    return_rate: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    # Sem tier, lifetime_value, total_orders nem return_rate: são CALCULADOS a partir de
+    # pedidos e compensações (D38, core/customer_metrics.py). Uma fonte da verdade só.
 
     # Relationships
     orders: Mapped[list["Order"]] = relationship("Order", back_populates="customer")
@@ -340,3 +336,77 @@ class ProductionEvent(Base):
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(30), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+# -----------------------------------------------------------------------------
+# Histórico do cliente (D38). Categorias em texto controlado pelo gerador, não
+# SQLEnum, para não repetir a divergência 10 (enum gravado pelo nome).
+# -----------------------------------------------------------------------------
+class Compensation(Base):
+    """Compensação concedida ou negada a um cliente: reembolso, troca ou cupom.
+
+    É a fonte da verdade da taxa de devolução e das regras de velocidade e teto
+    diário (7.2). `kind` ∈ {refund, replacement, coupon}; `status` ∈ {pending,
+    approved, rejected}. `decided_by` diz quem decidiu ("human:<id>" ou "auto")
+    e `rule_id`, a regra aplicada quando houver.
+    """
+
+    __tablename__ = "compensations"
+
+    compensation_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    customer_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("customers.customer_id"), nullable=False, index=True
+    )
+    order_id: Mapped[str] = mapped_column(
+        String(100), ForeignKey("orders.order_id"), nullable=False, index=True
+    )
+    ticket_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tickets.ticket_id"), nullable=True, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    decided_by: Mapped[str] = mapped_column(String(60), nullable=False)
+    rule_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class ShipmentEvent(Base):
+    """Linha do tempo da entrega de um pedido (rastreio).
+
+    `status` ∈ {posted, in_transit, out_for_delivery, delivery_failed, delivered}.
+    `estimated_delivery` vem no evento `posted`. `orders.carrier_status` é o resumo
+    atual e precisa bater com o último evento (testado).
+    """
+
+    __tablename__ = "shipment_events"
+
+    event_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    order_id: Mapped[str] = mapped_column(
+        String(100), ForeignKey("orders.order_id"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(30), nullable=False)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    location: Mapped[str] = mapped_column(String(100), nullable=False)
+    estimated_delivery: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TicketMessage(Base):
+    """Mensagens de uma conversa DEPOIS da abertura (que fica em `tickets.message_text`).
+
+    `author` ∈ {customer, agent}. É o histórico em texto que o extrator de fatos
+    (D36, degrau B) vai ler: promessas, trocas anteriores, combinados.
+    """
+
+    __tablename__ = "ticket_messages"
+    __table_args__ = (UniqueConstraint("ticket_id", "seq", name="uq_ticket_message_seq"),)
+
+    message_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    ticket_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tickets.ticket_id"), nullable=False, index=True
+    )
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    author: Mapped[str] = mapped_column(String(20), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -118,11 +118,9 @@ def _make_units(rng, batch_id, product_id, sigla, start, count, lines, made_on):
     return units
 
 
-def _customer(cid, name, email, phone, tier="Regular", ltv="399.00", orders=1, rr=0.0):
-    return {
-        "customer_id": cid, "name": name, "email": email, "phone": phone, "tier": tier,
-        "lifetime_value": ltv, "total_orders": orders, "return_rate": rr,
-    }
+def _customer(cid, name, email, phone):
+    """Só identificação: tier, valor, pedidos e devoluções são calculados (D38)."""
+    return {"customer_id": cid, "name": name, "email": email, "phone": phone}
 
 
 def _order(oid, cid, pid, bid, value, status, carrier, purchased):
@@ -131,6 +129,338 @@ def _order(oid, cid, pid, bid, value, status, carrier, purchased):
         "order_value": value, "carrier_status": status, "carrier": carrier,
         "purchase_date": _ts(purchased),
     }
+
+
+# =============================================================================
+# Histórico de clientes (D38): vários pedidos, compensações, entregas e conversas
+# =============================================================================
+# Data de referência dos dados: status de entrega e métricas são "como estavam" nela.
+AS_OF = _utc(2026, 11, 20, 0)
+SOURCE_DIR = Path(__file__).resolve().parent.parent / "data" / "source"
+
+HIST_PRODUCTS = {
+    "earbuds": {"product_id": "PROD-EARBUDS-PRO", "label": "fone de ouvido", "price": "89.90"},
+    "powerbank": {"product_id": "PROD-POWERBANK-MAX", "label": "carregador portátil", "price": "599.00"},
+    "tablet": {"product_id": "PROD-TABLET-10", "label": "tablet", "price": "1499.00"},
+}
+# chave de venda -> (produto, lote, início e fim da janela de compra). Fábricas fora das
+# avaliadas (FAC-AM-02, FAC-SC-03, FAC-PR-05): `compare_factory_batches` não muda.
+SALES = {
+    "earbuds": ("earbuds", "LOTE-2026-OK", (2026, 9, 20), (2026, 11, 18)),
+    "powerbank": ("powerbank", "LOTE-2026-BLOCKED", (2026, 8, 15), (2026, 9, 30)),
+    "tablet25": ("tablet", "LOTE-2025-TAB", (2025, 6, 10), (2025, 11, 10)),
+    "tablet26": ("tablet", "LOTE-2026-TAB", (2026, 5, 25), (2026, 11, 18)),  # dentro dos últimos 6 meses
+}
+TABLET_BATCH = {"product_id": "PROD-TABLET-10", "product_name": "Tablet Omni Tab 10",
+                "factory_code": "FAC-PR-05", "total_units_produced": 300,
+                "is_blocked": False, "proactive_recall_triggered": False}
+
+PROFILES = [("vip", 6), ("ex_vip", 4), ("regular", 12), ("new", 6), ("returner", 4), ("coupon", 4), ("rising", 2)]
+FIRST_NAMES = ["Ana", "Bruno", "Camila", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela",
+               "Joao", "Larissa", "Mateus", "Natalia", "Otavio", "Paula", "Rodrigo", "Sofia", "Thiago",
+               "Vanessa", "Yuri"]
+LAST_NAMES = ["Almeida", "Barbosa", "Cardoso", "Dias", "Esteves", "Ferreira", "Gomes", "Hora", "Lima",
+              "Martins", "Nunes", "Oliveira", "Pereira", "Queiroz", "Ribeiro", "Santos", "Teixeira",
+              "Vieira", "Xavier", "Zanetti"]
+
+# Exigências de cada mensagem sobre o momento do ticket (para o texto bater com os dados).
+SPECIAL = {
+    "T13": "failed_attempt",           # "tentativa de entrega falhou"
+    "R03": "late_pending",             # cancela porque está atrasado e não chegou
+    "O03": "late_delivered_same_day",  # "atrasou mas chegou hj"
+    "F12": "late_delivered",           # "além do atraso de uma semana"
+    "R01": "within_7d",                # lacrado, dentro do prazo de arrependimento
+    "R06": "within_7d",
+    "R02": "after_7d",                 # a conversa diz que o prazo já passou
+}
+# Mensagens que pressupõem uma compensação anterior: (tipo, status, dias antes do ticket)
+PRIOR = {
+    "R12": ("refund", "approved", 5),     # "o reembolso ainda não apareceu"
+    "R05": ("refund", "pending", 20),     # devolveu há 20 dias e o estorno não caiu
+    "O02": ("replacement", "approved", 10),  # elogia a troca do fone
+}
+LEGACY = {  # personagens antigos ganham o histórico que os números deles já sugeriam
+    "a1111111-1111-1111-1111-111111111111": ["tablet26", "tablet26", "tablet25", "tablet25", "powerbank",
+                                             "powerbank", "earbuds", "earbuds", "earbuds", "earbuds", "earbuds"],
+    "b2222222-2222-2222-2222-222222222222": ["earbuds"],
+    "d4444444-4444-4444-4444-444444444444": ["tablet26", "tablet25", "earbuds", "earbuds", "powerbank"],
+    "f6666666-6666-6666-6666-666666666666": ["earbuds", "earbuds", "earbuds"],  # 4 entregues: amostra mínima
+}
+
+
+def _read_source(name: str) -> list[dict]:
+    with open(SOURCE_DIR / name, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _between(rng, start: datetime, end: datetime) -> datetime:
+    seconds = int((end - start).total_seconds())
+    return (start + timedelta(seconds=rng.randint(0, seconds))).replace(second=0, microsecond=0)
+
+
+def _timeline(rng, purchased: datetime) -> dict:
+    """Linha do tempo da entrega: postagem, previsão, entrega (30% atrasadas), tentativa falha."""
+    posted = purchased + timedelta(days=1, hours=rng.randint(0, 6))
+    estimated = (purchased + timedelta(days=6)).replace(hour=18, minute=0)
+    if rng.random() < 0.3:
+        delivered = estimated + timedelta(days=rng.randint(2, 8), hours=rng.randint(-6, 2))
+    else:
+        delivered = purchased + timedelta(days=rng.randint(2, 5), hours=rng.randint(0, 8))
+    return {"posted": posted, "estimated": estimated, "delivered": delivered,
+            "failed_attempt": rng.random() < 0.12}
+
+
+def _status_at(tl: dict) -> str:
+    """Resumo de `orders.carrier_status` na data de referência (testado contra os eventos)."""
+    if tl["delivered"] and tl["delivered"] <= AS_OF:
+        return "delivered_signed"
+    return "delayed" if AS_OF > tl["estimated"] else "in_transit"
+
+
+def _customer_history(batches, customers, orders, tickets, ok_units, pb_units) -> dict:
+    """Acrescenta clientes com vários pedidos, compensações, tickets de todas as intenções e
+    conversas. Gerador aleatório PRÓPRIO (SEED + 3): os cenários de avaliação não mudam."""
+    rng = random.Random(SEED + 3)
+    batches += [
+        {"batch_id": "LOTE-2025-TAB", **TABLET_BATCH, "manufacturing_date": "2025-06-01"},
+        {"batch_id": "LOTE-2026-TAB", **TABLET_BATCH, "manufacturing_date": "2026-05-01"},
+    ]
+    batches[:] = [{k: b[k] for k in batches[0]} for b in batches]
+    tab25 = _make_units(rng, "LOTE-2025-TAB", "PROD-TABLET-10", "TAB", 1, 300, ["L1", "L2"], _utc(2025, 6, 1, 18))
+    tab26 = _make_units(rng, "LOTE-2026-TAB", "PROD-TABLET-10", "TAB", 301, 300, ["L1", "L2"], _utc(2026, 5, 1, 18))
+    pools = {
+        "earbuds": [u for u in ok_units if not u["order_id"]],
+        "powerbank": [u for u in pb_units if not u["order_id"]],
+        "tablet25": list(tab25), "tablet26": list(tab26),  # cópias: pop() não pode tirar unidades do CSV
+    }
+    hist: list[dict] = []          # pedidos do histórico com linha do tempo
+    compensations: list[dict] = []
+
+    def add_order(cid: str, sale: str, legacy: bool) -> dict:
+        product, batch_id, start, end = SALES[sale]
+        purchased = _between(rng, _utc(*start, 9), _utc(*end, 20))
+        tl = _timeline(rng, purchased)
+        oid = f"ORD-6{len(hist) + 1:04d}"
+        info = HIST_PRODUCTS[product]
+        orders.append(_order(oid, cid, info["product_id"], batch_id, info["price"], _status_at(tl),
+                             rng.choices(CARRIERS, CARRIER_WEIGHTS)[0], purchased))
+        unit = pools[sale].pop()
+        unit["order_id"] = oid
+        o = {"order_id": oid, "customer_id": cid, "product": product, "value": info["price"],
+             "tl": tl, "serial": unit["serial_number"], "legacy": legacy, "has_ticket": False}
+        hist.append(o)
+        return o
+
+    def compensate(o: dict, kind: str, status: str, amount: str, created: datetime,
+                   reason: str, ticket_id: str = "") -> None:
+        compensations.append({
+            "compensation_id": f"COMP-{len(compensations) + 1:05d}", "customer_id": o["customer_id"],
+            "order_id": o["order_id"], "ticket_id": ticket_id, "kind": kind, "amount": amount,
+            "status": status, "decided_by": f"human:atendente-0{rng.randint(1, 4)}", "rule_id": "",
+            "reason": reason, "created_at": _ts(created),
+        })
+
+    def after_delivery(o: dict, lo: int = 3, hi: int = 15) -> datetime:
+        return min(o["tl"]["delivered"] + timedelta(days=rng.randint(lo, hi), hours=rng.randint(0, 8)),
+                   AS_OF - timedelta(hours=1))
+
+    def delivered(os_: list[dict]) -> list[dict]:
+        return [o for o in os_ if _status_at(o["tl"]) == "delivered_signed"]
+
+    # ------------------------------------------------------------ personagens antigos
+    for cid, sales in LEGACY.items():
+        for sale in sales:
+            add_order(cid, sale, legacy=True)
+    carlos = delivered([o for o in hist if o["customer_id"].startswith("a111") and o["product"] == "earbuds"])
+    compensate(carlos[0], "replacement", "approved", carlos[0]["value"], after_delivery(carlos[0]),
+               "Fone com defeito de fábrica; troca aprovada.")
+    for o in delivered([o for o in hist if o["customer_id"].startswith("f666")])[:2]:
+        compensate(o, "refund", "approved", o["value"], after_delivery(o), "Devolução solicitada pelo cliente.")
+
+    # ------------------------------------------------------------ clientes novos por perfil
+    profiles = [name for name, count in PROFILES for _ in range(count)]
+    for i, profile in enumerate(profiles):
+        first, last = FIRST_NAMES[i % 20], LAST_NAMES[(i * 7 + 3 + i // 20) % 20]
+        cid = _uid("customer", f"cust-{i:02d}")
+        customers.append(_customer(cid, f"{first} {last}", f"{first}.{last}.{i:02d}@example.com".lower(),
+                                   f"+5511975{i:06d}"))
+        if profile == "vip":            # cliente há mais de 1 ano e gasto recente >= R$ 2.000
+            sales = ["tablet25", "tablet26", "tablet26"] + ["earbuds"] * rng.randint(0, 2)
+        elif profile == "ex_vip":       # gastou muito há mais de 1 ano: Regular, mas com valor histórico alto
+            sales = ["tablet25", "tablet25"] + ["earbuds"] * rng.randint(1, 2)
+        elif profile == "rising":       # gasta muito agora, mas tem menos de 1 ano de casa: ainda não é VIP
+            sales = ["tablet26", "tablet26"]
+        elif profile == "regular":
+            sales = ["powerbank"] * rng.randint(0, 2) + ["earbuds"] * rng.randint(1, 2)
+            sales += ["earbuds"] * (2 - len(sales)) if len(sales) < 2 else []
+        elif profile == "new":          # um pedido só
+            sales = [rng.choice(["earbuds", "powerbank", "tablet26"])]
+        elif profile == "returner":     # 4 a 5 pedidos: passa da amostra mínima da regra de fraude
+            sales = ["earbuds"] * rng.randint(3, 4) + ["powerbank"]
+        else:  # coupon
+            sales = ["earbuds", "earbuds", "powerbank"]
+        own = [add_order(cid, sale, legacy=False) for sale in sales]
+        done = sorted(delivered(own), key=lambda o: o["tl"]["delivered"])
+
+        if profile == "returner" and len(done) >= 2:
+            a, b = done[-2], done[-1]
+            if i == profiles.index("returner"):   # 2 reembolsos nos últimos 30 dias: caso de velocidade
+                for o in (a, b):
+                    when = max(o["tl"]["delivered"] + timedelta(days=1), AS_OF - timedelta(days=rng.randint(2, 25)))
+                    compensate(o, "refund", "approved", o["value"], min(when, AS_OF - timedelta(hours=1)),
+                               "Devolução solicitada pelo cliente.")
+            else:
+                compensate(a, "refund", "approved", a["value"], after_delivery(a), "Devolução solicitada pelo cliente.")
+                compensate(b, "replacement", "approved", b["value"], after_delivery(b), "Troca por defeito.")
+            if len(done) >= 3:
+                compensate(done[0], "refund", "rejected", done[0]["value"], after_delivery(done[0]),
+                           "Fora do prazo de devolução.")
+        elif profile == "coupon":
+            for o in done[:2]:
+                compensate(o, "coupon", "approved", rng.choice(["20.00", "30.00", "50.00"]), after_delivery(o),
+                           "Cortesia por atraso na entrega.")
+        elif profile == "regular" and done:
+            if i == profiles.index("regular"):
+                compensate(done[0], "refund", "pending", done[0]["value"], after_delivery(done[0]),
+                           "Aguardando o produto devolvido.")
+            elif rng.random() < 0.2:
+                o = rng.choice(done)
+                compensate(o, "replacement", "approved", o["value"], after_delivery(o), "Troca por defeito.")
+        elif profile == "vip" and done and rng.random() < 0.3:
+            compensate(done[-1], "coupon", "approved", "50.00", after_delivery(done[-1]), "Cortesia de relacionamento.")
+
+    # ------------------------------------------------------------ tickets a partir do banco de mensagens
+    conversations: dict[str, list[dict]] = {}
+    for row in _read_source("conversations.csv"):
+        conversations.setdefault(row["opening_message_id"], []).append(row)
+    ticket_messages: list[dict] = []
+    empty_box_by_customer: dict[str, datetime] = {}
+
+    def window(msg: dict, o: dict) -> tuple[datetime, datetime] | None:
+        tl, mid = o["tl"], msg["message_id"]
+        d = tl["delivered"] if tl["delivered"] <= AS_OF else None
+        reach = d or AS_OF
+        special = SPECIAL.get(mid)
+        if special == "failed_attempt":
+            if not (tl["failed_attempt"] and d):
+                return None
+            start, end = d - timedelta(hours=20), d - timedelta(hours=2)
+        elif msg["intent"] == "tracking_inquiry":
+            start, end = tl["posted"] + timedelta(hours=1), reach - timedelta(hours=1)
+        elif msg["intent"] == "shipping_delay" or special == "late_pending":
+            start, end = tl["estimated"] + timedelta(hours=12), reach - timedelta(hours=1)
+        else:
+            if not d or d > AS_OF - timedelta(days=1):
+                return None
+            late = d > tl["estimated"]
+            if special in ("late_delivered_same_day", "late_delivered") and not late:
+                return None
+            start, end = {
+                "late_delivered_same_day": (d + timedelta(hours=1), d + timedelta(hours=8)),
+                "within_7d": (d + timedelta(hours=12), d + timedelta(days=5)),
+                "after_7d": (d + timedelta(days=8), d + timedelta(days=25)),
+            }.get(special, (d + timedelta(hours=12), d + timedelta(days=25)))
+            if mid in PRIOR:
+                start = max(start, d + timedelta(days=PRIOR[mid][2] + 1))
+        if mid == "R16":   # "caixa vazia DE NOVO": depois da primeira reclamação do mesmo cliente
+            start = max(start, empty_box_by_customer[o["customer_id"]] + timedelta(days=1))
+        end = min(end, AS_OF - (timedelta(days=4) if mid in conversations else timedelta(hours=1)))
+        return (start, end) if end - start >= timedelta(hours=2) else None
+
+    for n, msg in enumerate(_read_source("customer_messages.csv"), start=1):
+        mid = msg["message_id"]
+        pool = [o for o in hist if not o["legacy"]
+                and (msg["product"] == "any" or o["product"] == msg["product"])]
+        if mid == "R16":
+            pool = [o for o in pool if o["customer_id"] in empty_box_by_customer and not o["has_ticket"]]
+        if mid in conversations or mid in PRIOR:
+            # O desfecho da conversa (ou o registro citado) tem de ser o ÚNICO do pedido:
+            # senão uma compensação alheia "confirma" por acaso o que só está no texto.
+            compensated = {c["order_id"] for c in compensations}
+            pool = [o for o in pool if o["order_id"] not in compensated]
+        candidates = [(o, w) for o in pool if (w := window(msg, o))]
+        fresh = [c for c in candidates if not c[0]["has_ticket"]]
+        if not (fresh or candidates):
+            raise RuntimeError(f"Nenhum pedido compatível com a mensagem {mid}")
+        o, (start, end) = rng.choice(fresh or candidates)
+        o["has_ticket"] = True
+        created = _between(rng, start, end)
+        thread = f"cust-thread-{n:03d}"
+        ticket_id = _uid("ticket", thread)
+        text = (msg["text"].replace("{pedido}", o["order_id"]).replace("{serial}", o["serial"])
+                .replace("{produto}", HIST_PRODUCTS[o["product"]]["label"]))
+        score = float(msg["sentiment_score"])
+        tickets.append({
+            "ticket_id": ticket_id, "thread_id": thread, "customer_id": o["customer_id"],
+            "order_id": o["order_id"], "serial_number": o["serial"] if "{serial}" in msg["text"] else "",
+            "channel": msg["channel"], "message_text": text, "intent": msg["intent"],
+            "sentiment_score": score, "sentiment_label": msg["sentiment_label"],
+            "is_health_risk": msg["is_health_risk"] == "True", "batch_flagged": False,
+            "priority_score": 0, "autonomy_status": "human_in_the_loop", "created_at": _ts(created),
+        })
+        if msg["empty_box_claim"] == "True":
+            empty_box_by_customer.setdefault(o["customer_id"], created)
+        if mid in PRIOR:
+            kind, status, days = PRIOR[mid]
+            compensate(o, kind, status, o["value"], created - timedelta(days=days),
+                       "Registro anterior citado pelo cliente.")
+        when = created
+        for turn in conversations.get(mid, []):
+            when += timedelta(hours=rng.randint(2, 20))
+            ticket_messages.append({
+                "message_id": f"TM-{thread}-{int(turn['seq']):02d}", "ticket_id": ticket_id,
+                "seq": int(turn["seq"]), "author": turn["author"], "text": turn["text"], "created_at": _ts(when),
+            })
+        if mid in conversations:
+            outcome, amount = conversations[mid][0]["outcome"], conversations[mid][0]["outcome_amount"]
+            if outcome not in ("none", "coupon_promised_only"):
+                kind, status = outcome.rsplit("_", 1)
+                compensate(o, kind, status, amount or o["value"], when,
+                           f"Conversa {conversations[mid][0]['conversation_id']}.", ticket_id)
+
+    compensations.sort(key=lambda c: c["compensation_id"])
+    return {"units": tab25 + tab26, "compensations": compensations, "ticket_messages": ticket_messages,
+            "timelines": {o["order_id"]: o["tl"] for o in hist}}
+
+
+def _nominal_timeline(rng, order: dict) -> dict:
+    """Linha do tempo para os pedidos dos cenários, coerente com o status já congelado."""
+    purchased = datetime.fromisoformat(order["purchase_date"])
+    estimated = (purchased + timedelta(days=6)).replace(hour=18, minute=0)
+    status = order["carrier_status"]
+    if status == "in_transit":   # previsão reprogramada para depois da data de referência
+        estimated = max(estimated, (AS_OF + timedelta(days=2)).replace(hour=18))
+    return {
+        "posted": purchased + timedelta(days=1, hours=rng.randint(0, 6)),
+        "estimated": estimated,
+        "delivered": purchased + timedelta(days=2, hours=rng.randint(7, 12)) if status == "delivered_signed" else None,
+        "failed_attempt": False,
+    }
+
+
+def _shipment_events(orders: list[dict], timelines: dict[str, dict]) -> list[dict]:
+    """Eventos de rastreio de TODOS os pedidos (gerador próprio, SEED + 4)."""
+    rng = random.Random(SEED + 4)
+    events = []
+    for order in orders:
+        tl = timelines.get(order["order_id"]) or _nominal_timeline(rng, order)
+        hub = f"{order['carrier']} - CD Cajamar/SP"
+        transit = tl["posted"] + timedelta(hours=10)
+        steps = [("posted", tl["posted"], hub, tl["estimated"]), ("in_transit", transit, f"{order['carrier']} - em rota", None)]
+        d = tl["delivered"]
+        if d:
+            fail = d - timedelta(days=1)
+            if tl["failed_attempt"] and fail > transit + timedelta(hours=1):
+                steps.append(("delivery_failed", fail, "Destinatário ausente", None))
+            steps += [("out_for_delivery", d - timedelta(hours=4), f"{order['carrier']} - saiu para entrega", None),
+                      ("delivered", d, "Entregue ao destinatário", None)]
+        for n, (status, when, location, estimate) in enumerate((s for s in steps if s[1] <= AS_OF), start=1):
+            events.append({
+                "event_id": f"SHP-{order['order_id']}-{n:02d}", "order_id": order["order_id"], "status": status,
+                "occurred_at": _ts(when), "location": location,
+                "estimated_delivery": _ts(estimate) if estimate else "",
+            })
+    return events
 
 
 def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
@@ -191,17 +521,17 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
     # ---------------------------------------------------------------- customers
     customers = [
         _customer("a1111111-1111-1111-1111-111111111111", "Carlos Alberto VIP",
-                  "carlos.vip@example.com", "+5511987654321", "VIP", "2500.00", 12, 0.04),
+                  "carlos.vip@example.com", "+5511987654321"),
         _customer("b2222222-2222-2222-2222-222222222222", "Mariana Souza",
-                  "mariana.souza@example.com", "+5511976543210", "Regular", "450.00", 2, 0.0),
+                  "mariana.souza@example.com", "+5511976543210"),
         _customer("c3333333-3333-3333-3333-333333333333", "Lucas Silencioso",
-                  "lucas.silva@example.com", "+5511912345678", "Regular", "320.00", 1, 0.0),
+                  "lucas.silva@example.com", "+5511912345678"),
         _customer("d4444444-4444-4444-4444-444444444444", "Beatriz Silenciosa",
-                  "beatriz.oliveira@example.com", "+5521998877665", "VIP", "1800.00", 6, 0.0),
+                  "beatriz.oliveira@example.com", "+5521998877665"),
         _customer("e5555555-5555-5555-5555-555555555555", "Fernanda Alergia",
-                  "fernanda.alergia@example.com", "+5531988771122", "New", "89.00", 1, 0.0),
+                  "fernanda.alergia@example.com", "+5531988771122"),
         _customer("f6666666-6666-6666-6666-666666666666", "Marcos Suspeito",
-                  "marcos.suspeito@example.com", "+5541991122334", "New", "150.00", 3, 0.67),
+                  "marcos.suspeito@example.com", "+5541991122334"),
         _customer(_uid("customer", "rafael"), "Rafael Sem Serial",
                   "rafael.sem.serial@example.com", "+5511955554444"),
     ]
@@ -348,7 +678,7 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
     def spk_order(i: int, unit: dict, purchased=None) -> tuple[str, str]:
         cid, oid = _uid("customer", f"spk-{i}"), f"ORD-5{i:04d}"
         customers.append(_customer(cid, f"Cliente Caixa de Som {i:02d}", f"spk{i:02d}@example.com",
-                                   f"+5531983{i:06d}", ltv="259.00"))
+                                   f"+5531983{i:06d}"))
         orders.append(_order(oid, cid, "PROD-SPEAKER-GO", unit["batch_id"], "259.00", "delivered_signed",
                              rng2.choices(CARRIERS, CARRIER_WEIGHTS)[0], purchased or spk_purchase()))
         assign(unit, oid)
@@ -382,13 +712,20 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
         for factory, (y, m, d), line, category, description in PRODUCTION_EVENTS
     ]
 
+    # -------------------------------------------- histórico de clientes (D38)
+    history = _customer_history(batches, customers, orders, tickets, ok_units, pb_units)
+    shipments = _shipment_events(orders, history["timelines"])
+
     tickets.sort(key=lambda t: t["created_at"])
-    units = def_units + sep_units + ok_units + pb_units + spk_old + spk_new
+    units = def_units + sep_units + ok_units + pb_units + spk_old + spk_new + history["units"]
 
     files = {
         "batches.csv": batches, "customers.csv": customers, "orders.csv": orders,
         "units.csv": units, "historic_tickets.csv": tickets,
         "production_events.csv": production_events,
+        "compensations.csv": history["compensations"],
+        "shipment_events.csv": shipments,
+        "ticket_messages.csv": history["ticket_messages"],
     }
     for name, rows in files.items():
         _write(data_dir / name, rows)

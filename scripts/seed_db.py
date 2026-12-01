@@ -3,7 +3,8 @@
 Idempotente: para cada tabela, busca as chaves já existentes em UMA consulta e
 insere só as linhas novas. Datas vêm em ISO 8601 com fuso (UTC). A ordem de
 carga respeita as FKs: lotes, clientes, pedidos, unidades e, por fim, tickets
-(que referenciam unidades pelo serial).
+(que referenciam unidades pelo serial) e, depois deles, compensações,
+eventos de entrega e mensagens das conversas (D38).
 
 `seed(session, data_dir)` também é usado pelos testes de integração.
 """
@@ -27,12 +28,14 @@ from core.database import (
     Batch,
     CarrierStatus,
     ChannelType,
+    Compensation,
     Customer,
-    CustomerTier,
     Order,
     ProductionEvent,
     SentimentLabel,
+    ShipmentEvent,
     Ticket,
+    TicketMessage,
     Unit,
     engine,
 )
@@ -66,10 +69,6 @@ def _customer(r: dict) -> Customer:
         name=r["name"],
         email=r["email"],
         phone=r["phone"],
-        tier=CustomerTier(r["tier"]),
-        lifetime_value=Decimal(r["lifetime_value"]),
-        total_orders=int(r["total_orders"]),
-        return_rate=float(r["return_rate"]),
     )
 
 
@@ -128,6 +127,44 @@ def _production_event(r: dict) -> ProductionEvent:
     )
 
 
+def _compensation(r: dict) -> Compensation:
+    return Compensation(
+        compensation_id=r["compensation_id"],
+        customer_id=uuid.UUID(r["customer_id"]),
+        order_id=r["order_id"],
+        ticket_id=uuid.UUID(r["ticket_id"]) if r["ticket_id"] else None,
+        kind=r["kind"],
+        amount=Decimal(r["amount"]),
+        status=r["status"],
+        decided_by=r["decided_by"],
+        rule_id=r["rule_id"] or None,
+        reason=r["reason"],
+        created_at=datetime.fromisoformat(r["created_at"]),
+    )
+
+
+def _shipment_event(r: dict) -> ShipmentEvent:
+    return ShipmentEvent(
+        event_id=r["event_id"],
+        order_id=r["order_id"],
+        status=r["status"],
+        occurred_at=datetime.fromisoformat(r["occurred_at"]),
+        location=r["location"],
+        estimated_delivery=datetime.fromisoformat(r["estimated_delivery"]) if r["estimated_delivery"] else None,
+    )
+
+
+def _ticket_message(r: dict) -> TicketMessage:
+    return TicketMessage(
+        message_id=r["message_id"],
+        ticket_id=uuid.UUID(r["ticket_id"]),
+        seq=int(r["seq"]),
+        author=r["author"],
+        text=r["text"],
+        created_at=datetime.fromisoformat(r["created_at"]),
+    )
+
+
 # (arquivo, modelo, coluna de chave primária, conversor) na ordem das FKs
 LOAD_ORDER: list[tuple[str, type[Base], str, Callable[[dict], Base]]] = [
     ("batches.csv", Batch, "batch_id", _batch),
@@ -136,6 +173,9 @@ LOAD_ORDER: list[tuple[str, type[Base], str, Callable[[dict], Base]]] = [
     ("units.csv", Unit, "serial_number", _unit),
     ("historic_tickets.csv", Ticket, "ticket_id", _ticket),
     ("production_events.csv", ProductionEvent, "event_id", _production_event),
+    ("compensations.csv", Compensation, "compensation_id", _compensation),
+    ("shipment_events.csv", ShipmentEvent, "event_id", _shipment_event),
+    ("ticket_messages.csv", TicketMessage, "message_id", _ticket_message),
 ]
 
 

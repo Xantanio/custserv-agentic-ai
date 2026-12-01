@@ -178,7 +178,6 @@ async def get_silent_customers(
                 "customer_name": customer.name,
                 "customer_email": customer.email,
                 "customer_phone": customer.phone,
-                "customer_tier": customer.tier.value,
                 "order_value": float(order.order_value),
                 "product_id": order.product_id,
             }

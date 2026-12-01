@@ -38,10 +38,8 @@ def test_customers_csv_integrity():
         # Validate unique emails
         assert row["email"] not in emails, f"Duplicate email found: {row['email']}"
         emails.add(row["email"])
-        # Validate tier
-        assert row["tier"] in ("VIP", "Regular", "New")
-        assert float(row["lifetime_value"]) >= 0
-        assert 0.0 <= float(row["return_rate"]) <= 1.0
+        # Tier, valor, pedidos e devoluções são CALCULADOS, nunca gravados (D38)
+        assert set(row) == {"customer_id", "name", "email", "phone"}
 
 
 def test_orders_csv_integrity():

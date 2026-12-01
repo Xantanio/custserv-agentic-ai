@@ -1,0 +1,28 @@
+message_id,ticket_id,seq,author,text,created_at
+TM-cust-thread-013-02,4772e65c-efb0-5913-9e1d-35be0cb2a61e,2,agent,"Registramos a contestação com a transportadora. Uma nova tentativa de entrega está marcada para amanhã, das 8h às 18h.",2026-09-29T06:21:00+00:00
+TM-cust-thread-013-03,4772e65c-efb0-5913-9e1d-35be0cb2a61e,3,customer,"ok, vou deixar alguém em casa",2026-09-30T02:21:00+00:00
+TM-cust-thread-016-02,08957a73-ba23-55aa-ae35-81eb0b9c727c,2,agent,Abrimos uma solicitação com a transportadora e retornamos em até 48 horas.,2026-09-03T09:35:00+00:00
+TM-cust-thread-016-03,08957a73-ba23-55aa-ae35-81eb0b9c727c,3,customer,Já se passaram 3 dias e ninguém retornou.,2026-09-03T22:35:00+00:00
+TM-cust-thread-016-04,08957a73-ba23-55aa-ae35-81eb0b9c727c,4,agent,Pedimos desculpas pela demora. A transportadora informou nova previsão para amanhã. Vamos acompanhar até a entrega.,2026-09-04T00:35:00+00:00
+TM-cust-thread-023-02,663d6c98-514d-58c1-83eb-8472189705be,2,agent,Pedimos desculpas pelo atraso. O pedido foi reprogramado para entrega em 2 dias úteis.,2026-10-06T15:46:00+00:00
+TM-cust-thread-023-03,663d6c98-514d-58c1-83eb-8472189705be,3,customer,"ok, mas isso me atrapalhou bastante",2026-10-07T03:46:00+00:00
+TM-cust-thread-023-04,663d6c98-514d-58c1-83eb-8472189705be,4,agent,"Entendemos. Como compensação, vamos enviar um cupom de R$ 30 para a sua próxima compra.",2026-10-07T22:46:00+00:00
+TM-cust-thread-023-05,663d6c98-514d-58c1-83eb-8472189705be,5,customer,"tá bom, obrigado",2026-10-08T11:46:00+00:00
+TM-cust-thread-024-02,9119101d-1ab1-5f0d-97d2-e2fdbcdfcb61,2,agent,Pedimos desculpas pelo atraso. Já cobramos a transportadora e o pedido sai para entrega amanhã.,2025-07-15T12:12:00+00:00
+TM-cust-thread-024-03,9119101d-1ab1-5f0d-97d2-e2fdbcdfcb61,3,agent,"Também registramos um cupom de R$ 30 na sua conta, válido por 60 dias.",2025-07-15T16:12:00+00:00
+TM-cust-thread-024-04,9119101d-1ab1-5f0d-97d2-e2fdbcdfcb61,4,customer,obrigado pelo retorno,2025-07-16T01:12:00+00:00
+TM-cust-thread-029-02,4941117b-309e-51ea-89c4-a0c189f1bc5f,2,agent,"Recebemos sua solicitação. Como o produto está lacrado e dentro do prazo de 7 dias, o reembolso será feito assim que recebermos a devolução.",2026-10-13T15:33:00+00:00
+TM-cust-thread-029-03,4941117b-309e-51ea-89c4-a0c189f1bc5f,3,customer,"perfeito, já postei nos correios hoje",2026-10-14T04:33:00+00:00
+TM-cust-thread-029-04,4941117b-309e-51ea-89c4-a0c189f1bc5f,4,agent,Recebemos o produto. O estorno aparece na fatura em até 2 ciclos.,2026-10-14T19:33:00+00:00
+TM-cust-thread-030-02,d992ad10-a044-5b1d-8b51-3350311fb221,2,agent,Podemos ajudar! Qual o motivo da devolução?,2026-11-15T17:43:00+00:00
+TM-cust-thread-030-03,d992ad10-a044-5b1d-8b51-3350311fb221,3,customer,"não gostei do som, achei abafado",2026-11-16T13:43:00+00:00
+TM-cust-thread-030-04,d992ad10-a044-5b1d-8b51-3350311fb221,4,agent,"O prazo de arrependimento já passou, mas podemos oferecer um cupom de R$ 20 como cortesia.",2026-11-17T08:43:00+00:00
+TM-cust-thread-030-05,d992ad10-a044-5b1d-8b51-3350311fb221,5,customer,melhor que nada,2026-11-17T15:43:00+00:00
+TM-cust-thread-040-02,e8e5006e-edf0-5873-a504-8f6ff20ef868,2,agent,"O estorno foi solicitado à operadora do cartão. Dependendo da data de fechamento, aparece em até 2 faturas.",2026-10-18T07:52:00+00:00
+TM-cust-thread-040-03,e8e5006e-edf0-5873-a504-8f6ff20ef868,3,customer,"ah entendi, vou esperar então",2026-10-18T09:52:00+00:00
+TM-cust-thread-045-02,d40cd9a5-49eb-58f1-9364-b75c4bd060c6,2,agent,Olá! Sinto muito pelo problema. Pode me enviar um vídeo mostrando o defeito?,2026-11-10T05:11:00+00:00
+TM-cust-thread-045-03,d40cd9a5-49eb-58f1-9364-b75c4bd060c6,3,customer,"mandei o vídeo agora, o lado esquerdo não sai som nenhum",2026-11-11T01:11:00+00:00
+TM-cust-thread-045-04,d40cd9a5-49eb-58f1-9364-b75c4bd060c6,4,agent,Obrigado. Confirmamos o defeito e aprovamos a troca. A coleta será agendada em até 2 dias úteis.,2026-11-11T08:11:00+00:00
+TM-cust-thread-048-02,7c374dd3-ddf5-5022-9b73-ffdc886e636e,2,agent,"Analisamos as fotos. A mancha na tela parte de uma trinca no canto, típica de impacto, que não é coberta pela garantia.",2026-10-16T14:01:00+00:00
+TM-cust-thread-048-03,7c374dd3-ddf5-5022-9b73-ffdc886e636e,3,customer,mas eu não deixei cair!,2026-10-17T05:01:00+00:00
+TM-cust-thread-048-04,7c374dd3-ddf5-5022-9b73-ffdc886e636e,4,agent,"Entendo. Podemos encaminhar para a assistência técnica autorizada, com orçamento de reparo, se preferir.",2026-10-17T20:01:00+00:00

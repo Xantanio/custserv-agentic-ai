@@ -1,0 +1,40 @@
+compensation_id,customer_id,order_id,ticket_id,kind,amount,status,decided_by,rule_id,reason,created_at
+COMP-00001,a1111111-1111-1111-1111-111111111111,ORD-60007,,replacement,89.90,approved,human:atendente-03,,Fone com defeito de fábrica; troca aprovada.,2026-09-29T18:47:00+00:00
+COMP-00002,f6666666-6666-6666-6666-666666666666,ORD-60018,,refund,89.90,approved,human:atendente-04,,Devolução solicitada pelo cliente.,2026-11-01T02:00:00+00:00
+COMP-00003,f6666666-6666-6666-6666-666666666666,ORD-60019,,refund,89.90,approved,human:atendente-03,,Devolução solicitada pelo cliente.,2026-11-15T12:19:00+00:00
+COMP-00004,e243fbae-28bc-537c-ade3-c58945b4176a,ORD-60024,,coupon,50.00,approved,human:atendente-01,,Cortesia de relacionamento.,2026-11-02T20:26:00+00:00
+COMP-00005,871326d4-8032-52b0-affd-c228fb81538f,ORD-60029,,coupon,50.00,approved,human:atendente-01,,Cortesia de relacionamento.,2026-11-18T03:55:00+00:00
+COMP-00006,905a6b54-46e6-573a-9b7f-2a0d4477c3cd,ORD-60038,,coupon,50.00,approved,human:atendente-03,,Cortesia de relacionamento.,2026-10-13T12:37:00+00:00
+COMP-00007,141d6d53-3d10-5fd2-923b-b998aef2d833,ORD-60058,,refund,89.90,pending,human:atendente-02,,Aguardando o produto devolvido.,2026-10-29T08:22:00+00:00
+COMP-00008,f7dd1022-8e56-524a-8b50-d95dcbeb693d,ORD-60066,,replacement,89.90,approved,human:atendente-03,,Troca por defeito.,2026-11-05T10:39:00+00:00
+COMP-00009,c555f414-4b55-52c0-86e7-3008aa106bbd,ORD-60076,,replacement,89.90,approved,human:atendente-02,,Troca por defeito.,2026-11-07T19:16:00+00:00
+COMP-00010,70d3ed1f-f284-5e8c-bfab-feb0e43ed362,ORD-60084,,replacement,599.00,approved,human:atendente-01,,Troca por defeito.,2026-09-19T15:00:00+00:00
+COMP-00011,dda89f01-db5a-501f-92ab-d4f55bcbdbd7,ORD-60086,,replacement,89.90,approved,human:atendente-02,,Troca por defeito.,2026-11-19T23:00:00+00:00
+COMP-00012,718e5827-dad0-536f-b8ea-22d3fc904a93,ORD-60097,,refund,89.90,approved,human:atendente-02,,Devolução solicitada pelo cliente.,2026-11-02T00:00:00+00:00
+COMP-00013,718e5827-dad0-536f-b8ea-22d3fc904a93,ORD-60095,,refund,89.90,approved,human:atendente-04,,Devolução solicitada pelo cliente.,2026-11-09T00:00:00+00:00
+COMP-00014,718e5827-dad0-536f-b8ea-22d3fc904a93,ORD-60096,,refund,89.90,rejected,human:atendente-04,,Fora do prazo de devolução.,2026-10-02T01:26:00+00:00
+COMP-00015,2fa4e061-f7cb-564d-94ea-5df595487808,ORD-60101,,refund,89.90,approved,human:atendente-04,,Devolução solicitada pelo cliente.,2026-11-19T23:00:00+00:00
+COMP-00016,2fa4e061-f7cb-564d-94ea-5df595487808,ORD-60099,,replacement,89.90,approved,human:atendente-02,,Troca por defeito.,2026-11-19T23:00:00+00:00
+COMP-00017,2fa4e061-f7cb-564d-94ea-5df595487808,ORD-60103,,refund,599.00,rejected,human:atendente-02,,Fora do prazo de devolução.,2026-08-27T13:26:00+00:00
+COMP-00018,62a218d1-5793-552e-ac5a-ffc1c8229a70,ORD-60105,,refund,89.90,approved,human:atendente-04,,Devolução solicitada pelo cliente.,2026-10-14T01:10:00+00:00
+COMP-00019,62a218d1-5793-552e-ac5a-ffc1c8229a70,ORD-60104,,replacement,89.90,approved,human:atendente-02,,Troca por defeito.,2026-10-23T21:42:00+00:00
+COMP-00020,62a218d1-5793-552e-ac5a-ffc1c8229a70,ORD-60108,,refund,599.00,rejected,human:atendente-01,,Fora do prazo de devolução.,2026-09-03T17:01:00+00:00
+COMP-00021,84685ccf-110e-5c8d-80f0-a6aa2c9e6967,ORD-60111,,refund,89.90,approved,human:atendente-02,,Devolução solicitada pelo cliente.,2026-11-07T12:28:00+00:00
+COMP-00022,84685ccf-110e-5c8d-80f0-a6aa2c9e6967,ORD-60110,,replacement,89.90,approved,human:atendente-01,,Troca por defeito.,2026-11-19T23:00:00+00:00
+COMP-00023,84685ccf-110e-5c8d-80f0-a6aa2c9e6967,ORD-60112,,refund,599.00,rejected,human:atendente-03,,Fora do prazo de devolução.,2026-09-05T13:29:00+00:00
+COMP-00024,90e87d7b-2031-53ad-95bc-091659c20fd2,ORD-60115,,coupon,20.00,approved,human:atendente-04,,Cortesia por atraso na entrega.,2026-09-11T00:00:00+00:00
+COMP-00025,90e87d7b-2031-53ad-95bc-091659c20fd2,ORD-60113,,coupon,50.00,approved,human:atendente-01,,Cortesia por atraso na entrega.,2026-11-18T03:22:00+00:00
+COMP-00026,1cceea49-2948-5811-8cdb-facfc93a36e8,ORD-60118,,coupon,50.00,approved,human:atendente-04,,Cortesia por atraso na entrega.,2026-09-09T03:52:00+00:00
+COMP-00027,1cceea49-2948-5811-8cdb-facfc93a36e8,ORD-60116,,coupon,50.00,approved,human:atendente-04,,Cortesia por atraso na entrega.,2026-10-13T05:07:00+00:00
+COMP-00028,b9421eb0-20b8-5a10-bdc6-d11de1b134b6,ORD-60121,,coupon,20.00,approved,human:atendente-02,,Cortesia por atraso na entrega.,2026-10-10T21:59:00+00:00
+COMP-00029,b9421eb0-20b8-5a10-bdc6-d11de1b134b6,ORD-60119,,coupon,50.00,approved,human:atendente-03,,Cortesia por atraso na entrega.,2026-10-12T02:59:00+00:00
+COMP-00030,c29c86ba-6b6c-5358-8f9a-42e5495e23ca,ORD-60124,,coupon,50.00,approved,human:atendente-04,,Cortesia por atraso na entrega.,2026-09-30T22:50:00+00:00
+COMP-00031,c29c86ba-6b6c-5358-8f9a-42e5495e23ca,ORD-60123,,coupon,50.00,approved,human:atendente-03,,Cortesia por atraso na entrega.,2026-11-16T09:07:00+00:00
+COMP-00032,c97b4ffc-59b7-5249-8c6d-30827397e331,ORD-60049,9119101d-1ab1-5f0d-97d2-e2fdbcdfcb61,coupon,30.00,approved,human:atendente-01,,Conversa C09.,2025-07-16T01:12:00+00:00
+COMP-00033,70d3ed1f-f284-5e8c-bfab-feb0e43ed362,ORD-60085,4941117b-309e-51ea-89c4-a0c189f1bc5f,refund,89.90,approved,human:atendente-02,,Conversa C03.,2026-10-14T19:33:00+00:00
+COMP-00034,7aba4803-9b54-5750-aa00-957a029458e4,ORD-60070,d992ad10-a044-5b1d-8b51-3350311fb221,coupon,20.00,approved,human:atendente-04,,Conversa C06.,2026-11-17T15:43:00+00:00
+COMP-00035,1153b090-8861-565f-a606-bb82bc40df43,ORD-60067,,refund,89.90,pending,human:atendente-01,,Registro anterior citado pelo cliente.,2026-10-18T20:24:00+00:00
+COMP-00036,13142513-2a89-5951-934f-5140ac56c395,ORD-60060,,refund,599.00,approved,human:atendente-02,,Registro anterior citado pelo cliente.,2026-10-12T19:52:00+00:00
+COMP-00037,1cceea49-2948-5811-8cdb-facfc93a36e8,ORD-60117,d40cd9a5-49eb-58f1-9364-b75c4bd060c6,replacement,89.90,approved,human:atendente-04,,Conversa C01.,2026-11-11T08:11:00+00:00
+COMP-00038,e5fc9974-5b03-5b16-af2b-b9aa8cdc7e10,ORD-60044,7c374dd3-ddf5-5022-9b73-ffdc886e636e,replacement,1499.00,rejected,human:atendente-01,,Conversa C04.,2026-10-17T20:01:00+00:00
+COMP-00039,718e5827-dad0-536f-b8ea-22d3fc904a93,ORD-60094,,replacement,89.90,approved,human:atendente-02,,Registro anterior citado pelo cliente.,2026-10-06T21:01:00+00:00

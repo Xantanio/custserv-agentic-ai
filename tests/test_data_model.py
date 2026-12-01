@@ -22,7 +22,8 @@ from scripts.generate_synthetic_data import generate
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 SERIAL_RE = re.compile(r"^SN-[A-Z]{2,4}-\d{6}$")
-CSV_FILES = ["batches.csv", "customers.csv", "orders.csv", "units.csv", "historic_tickets.csv"]
+CSV_FILES = ["batches.csv", "customers.csv", "orders.csv", "units.csv", "historic_tickets.csv",
+             "production_events.csv", "compensations.csv", "shipment_events.csv", "ticket_messages.csv"]
 
 
 def _read(name: str) -> list[dict]:

@@ -1,10 +1,12 @@
 """Database operational tools exposed via MCP."""
 
 import uuid
+from datetime import datetime
 from typing import Optional, Dict, Any, List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.customer_metrics import get_customer_metrics
 from core.database import AsyncSessionLocal, Customer, Order, ProactiveAlertEvent, Ticket
 
 
@@ -13,8 +15,9 @@ async def get_customer(
     email: Optional[str] = None,
     phone: Optional[str] = None,
     session: Optional[AsyncSession] = None,
+    as_of: Optional[datetime] = None,
 ) -> Dict[str, Any]:
-    """Retrieve customer profile, loyalty tier, lifetime value and return rate."""
+    """Perfil do cliente com tier, valor, pedidos e taxa de devolução CALCULADOS em `as_of` (padrão: agora)."""
     async def _query(s: AsyncSession) -> Dict[str, Any]:
         stmt = select(Customer)
         if customer_id:
@@ -35,16 +38,20 @@ async def get_customer(
         if not customer:
             return {"found": False, "error": "Customer not found"}
 
+        # Campos derivados calculados na hora, a partir de pedidos e compensações (D38).
+        metrics = await get_customer_metrics(s, customer.customer_id, as_of)
         return {
             "found": True,
             "customer_id": str(customer.customer_id),
             "name": customer.name,
             "email": customer.email,
             "phone": customer.phone,
-            "tier": customer.tier.value if hasattr(customer.tier, "value") else str(customer.tier),
-            "lifetime_value": float(customer.lifetime_value),
-            "total_orders": customer.total_orders,
-            "return_rate": float(customer.return_rate),
+            "tier": metrics.tier.value,
+            "lifetime_value": float(metrics.lifetime_value),
+            "spend_last_6m": float(metrics.spend_last_6m),
+            "total_orders": metrics.total_orders,
+            "return_rate": metrics.return_rate,
+            "metrics_as_of": metrics.as_of.isoformat(),
         }
 
     if session:

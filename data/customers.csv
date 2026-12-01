@@ -1,161 +1,199 @@
-customer_id,name,email,phone,tier,lifetime_value,total_orders,return_rate
-a1111111-1111-1111-1111-111111111111,Carlos Alberto VIP,carlos.vip@example.com,+5511987654321,VIP,2500.00,12,0.04
-b2222222-2222-2222-2222-222222222222,Mariana Souza,mariana.souza@example.com,+5511976543210,Regular,450.00,2,0.0
-c3333333-3333-3333-3333-333333333333,Lucas Silencioso,lucas.silva@example.com,+5511912345678,Regular,320.00,1,0.0
-d4444444-4444-4444-4444-444444444444,Beatriz Silenciosa,beatriz.oliveira@example.com,+5521998877665,VIP,1800.00,6,0.0
-e5555555-5555-5555-5555-555555555555,Fernanda Alergia,fernanda.alergia@example.com,+5531988771122,New,89.00,1,0.0
-f6666666-6666-6666-6666-666666666666,Marcos Suspeito,marcos.suspeito@example.com,+5541991122334,New,150.00,3,0.67
-ee66c3dd-f082-51cd-9b9b-fc46bbe15cde,Rafael Sem Serial,rafael.sem.serial@example.com,+5511955554444,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000001,Consumidor Historico 01,historico01@example.com,+5511990000001,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000002,Consumidor Historico 02,historico02@example.com,+5511990000002,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000003,Consumidor Historico 03,historico03@example.com,+5511990000003,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000004,Consumidor Historico 04,historico04@example.com,+5511990000004,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000005,Consumidor Historico 05,historico05@example.com,+5511990000005,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000006,Consumidor Historico 06,historico06@example.com,+5511990000006,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000007,Consumidor Historico 07,historico07@example.com,+5511990000007,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000008,Consumidor Historico 08,historico08@example.com,+5511990000008,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000009,Consumidor Historico 09,historico09@example.com,+5511990000009,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000010,Consumidor Historico 10,historico10@example.com,+5511990000010,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000011,Consumidor Historico 11,historico11@example.com,+5511990000011,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000012,Consumidor Historico 12,historico12@example.com,+5511990000012,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000013,Consumidor Historico 13,historico13@example.com,+5511990000013,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000014,Consumidor Historico 14,historico14@example.com,+5511990000014,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000015,Consumidor Historico 15,historico15@example.com,+5511990000015,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000016,Consumidor Historico 16,historico16@example.com,+5511990000016,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000017,Consumidor Historico 17,historico17@example.com,+5511990000017,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000018,Consumidor Historico 18,historico18@example.com,+5511990000018,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000019,Consumidor Historico 19,historico19@example.com,+5511990000019,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000020,Consumidor Historico 20,historico20@example.com,+5511990000020,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000021,Consumidor Historico 21,historico21@example.com,+5511990000021,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000022,Consumidor Historico 22,historico22@example.com,+5511990000022,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000023,Consumidor Historico 23,historico23@example.com,+5511990000023,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000024,Consumidor Historico 24,historico24@example.com,+5511990000024,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000025,Consumidor Historico 25,historico25@example.com,+5511990000025,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000026,Consumidor Historico 26,historico26@example.com,+5511990000026,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000027,Consumidor Historico 27,historico27@example.com,+5511990000027,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000028,Consumidor Historico 28,historico28@example.com,+5511990000028,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000029,Consumidor Historico 29,historico29@example.com,+5511990000029,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000030,Consumidor Historico 30,historico30@example.com,+5511990000030,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000031,Consumidor Historico 31,historico31@example.com,+5511990000031,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000032,Consumidor Historico 32,historico32@example.com,+5511990000032,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000033,Consumidor Historico 33,historico33@example.com,+5511990000033,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000034,Consumidor Historico 34,historico34@example.com,+5511990000034,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000035,Consumidor Historico 35,historico35@example.com,+5511990000035,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000036,Consumidor Historico 36,historico36@example.com,+5511990000036,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000037,Consumidor Historico 37,historico37@example.com,+5511990000037,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000038,Consumidor Historico 38,historico38@example.com,+5511990000038,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000039,Consumidor Historico 39,historico39@example.com,+5511990000039,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000040,Consumidor Historico 40,historico40@example.com,+5511990000040,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000041,Consumidor Historico 41,historico41@example.com,+5511990000041,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000042,Consumidor Historico 42,historico42@example.com,+5511990000042,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000043,Consumidor Historico 43,historico43@example.com,+5511990000043,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000044,Consumidor Historico 44,historico44@example.com,+5511990000044,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000045,Consumidor Historico 45,historico45@example.com,+5511990000045,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000046,Consumidor Historico 46,historico46@example.com,+5511990000046,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000047,Consumidor Historico 47,historico47@example.com,+5511990000047,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000048,Consumidor Historico 48,historico48@example.com,+5511990000048,Regular,399.00,1,0.0
-10000000-0000-0000-0000-000000000049,Consumidor Historico 49,historico49@example.com,+5511990000049,Regular,399.00,1,0.0
-f369a068-743c-5ea8-9012-52931a45b499,Comprador Silencioso 01,silencioso01@example.com,+5511981000001,Regular,399.00,1,0.0
-02625feb-a2d7-53f0-a782-8f0c9d00eaf4,Comprador Silencioso 02,silencioso02@example.com,+5511981000002,Regular,399.00,1,0.0
-147dd06b-2ab2-50ad-bb2b-f2495c7d9553,Comprador Silencioso 03,silencioso03@example.com,+5511981000003,Regular,399.00,1,0.0
-fbffed1f-d79b-54ae-94e9-b87f9bbd5617,Comprador Silencioso 04,silencioso04@example.com,+5511981000004,Regular,399.00,1,0.0
-74325309-a2a2-54b9-ae28-f6067ea2d1cb,Comprador Silencioso 05,silencioso05@example.com,+5511981000005,Regular,399.00,1,0.0
-4d72918e-71d6-51e7-bc12-2bc1293515dc,Comprador Silencioso 06,silencioso06@example.com,+5511981000006,Regular,399.00,1,0.0
-fb1f9646-acd5-572c-a929-d6b52c565f98,Comprador Silencioso 07,silencioso07@example.com,+5511981000007,Regular,399.00,1,0.0
-be8ae1e7-4973-5b00-96b9-965d7aa22404,Comprador Silencioso 08,silencioso08@example.com,+5511981000008,Regular,399.00,1,0.0
-30cc595f-109e-50a8-b807-ec220114b547,Comprador Silencioso 09,silencioso09@example.com,+5511981000009,Regular,399.00,1,0.0
-4c7ded53-8d4b-54ab-af59-31a5f73d29c3,Comprador Silencioso 10,silencioso10@example.com,+5511981000010,Regular,399.00,1,0.0
-585f69d8-3388-512a-8b14-41b5544e2910,Comprador Silencioso 11,silencioso11@example.com,+5511981000011,Regular,399.00,1,0.0
-a736cffc-1a2b-57c3-be84-b4cbec6101bc,Comprador Silencioso 12,silencioso12@example.com,+5511981000012,Regular,399.00,1,0.0
-dacf8cb8-91db-5824-9f61-3a112a2b7e58,Comprador Silencioso 13,silencioso13@example.com,+5511981000013,Regular,399.00,1,0.0
-72e2f197-17fe-5645-9c51-111155606e8e,Comprador Silencioso 14,silencioso14@example.com,+5511981000014,Regular,399.00,1,0.0
-25d6b393-c5c1-5f62-815a-60de4ea06326,Comprador Silencioso 15,silencioso15@example.com,+5511981000015,Regular,399.00,1,0.0
-b31763de-5ab0-58a2-8c43-2e0ff858579c,Comprador Silencioso 16,silencioso16@example.com,+5511981000016,Regular,399.00,1,0.0
-4463fe27-bed3-594c-aad1-752c2d786f1c,Comprador Silencioso 17,silencioso17@example.com,+5511981000017,Regular,399.00,1,0.0
-4ebe5cb7-705a-5c55-a7fb-666c6d02d7c4,Comprador Silencioso 18,silencioso18@example.com,+5511981000018,Regular,399.00,1,0.0
-4660023b-1871-5288-9dd0-0c16c924b47f,Comprador Silencioso 19,silencioso19@example.com,+5511981000019,Regular,399.00,1,0.0
-8bd06f09-68d8-531f-bf18-63d81c3ef38f,Comprador Silencioso 20,silencioso20@example.com,+5511981000020,Regular,399.00,1,0.0
-1ca6bb56-ff42-54ec-9458-96f2cb0f2f61,Comprador Silencioso 21,silencioso21@example.com,+5511981000021,Regular,399.00,1,0.0
-c9d08337-f3d3-5daf-8927-484912c60432,Comprador Silencioso 22,silencioso22@example.com,+5511981000022,Regular,399.00,1,0.0
-07777d66-a2bb-5ca7-912b-f74ea681693d,Comprador Silencioso 23,silencioso23@example.com,+5511981000023,Regular,399.00,1,0.0
-ee4b1518-0a8e-5b77-b715-452400223ff7,Comprador Silencioso 24,silencioso24@example.com,+5511981000024,Regular,399.00,1,0.0
-ff8e5ca4-7ccf-511c-b603-b0f49ef0c3be,Comprador Silencioso 25,silencioso25@example.com,+5511981000025,Regular,399.00,1,0.0
-2b38be85-f70c-546a-847e-50c2ad114d57,Comprador Silencioso 26,silencioso26@example.com,+5511981000026,Regular,399.00,1,0.0
-bf12e0e2-2ab6-5dab-95aa-d3189c901715,Comprador Silencioso 27,silencioso27@example.com,+5511981000027,Regular,399.00,1,0.0
-196f0b12-5c3c-51ef-93a9-f79ca6c24bca,Comprador Silencioso 28,silencioso28@example.com,+5511981000028,Regular,399.00,1,0.0
-8515a34f-d2f3-5255-b463-53ee2522b98f,Comprador Silencioso 29,silencioso29@example.com,+5511981000029,Regular,399.00,1,0.0
-0a9ec779-e6d1-5220-85a2-0426be858835,Comprador Silencioso 30,silencioso30@example.com,+5511981000030,Regular,399.00,1,0.0
-62219d56-ab98-5146-b866-857301661a07,Cliente Lote Anterior 01,lote.anterior01@example.com,+5511982000001,Regular,399.00,1,0.0
-41588d7e-e668-5638-bb1e-67e4977380e6,Cliente Lote Anterior 02,lote.anterior02@example.com,+5511982000002,Regular,399.00,1,0.0
-b39772ba-0ed4-58f5-ac33-fbd8d48942a4,Cliente Caixa de Som 01,spk01@example.com,+5531983000001,Regular,259.00,1,0.0
-bb8a0b2c-7f2c-5c83-8c48-963a406a8ece,Cliente Caixa de Som 02,spk02@example.com,+5531983000002,Regular,259.00,1,0.0
-f23cf084-5cd4-5ba8-967e-51984654775d,Cliente Caixa de Som 03,spk03@example.com,+5531983000003,Regular,259.00,1,0.0
-79bac265-cf22-56c4-a9d9-190cf52ed810,Cliente Caixa de Som 04,spk04@example.com,+5531983000004,Regular,259.00,1,0.0
-712ea26e-2aa0-580f-8578-02156dc03f1e,Cliente Caixa de Som 05,spk05@example.com,+5531983000005,Regular,259.00,1,0.0
-be99bb94-2611-57a8-bc3a-182dd75400a2,Cliente Caixa de Som 06,spk06@example.com,+5531983000006,Regular,259.00,1,0.0
-efa9e4ee-022c-5010-9906-6653ff6da134,Cliente Caixa de Som 07,spk07@example.com,+5531983000007,Regular,259.00,1,0.0
-d1cdeb81-f6bb-5948-8607-d3877a7c18e2,Cliente Caixa de Som 08,spk08@example.com,+5531983000008,Regular,259.00,1,0.0
-fd418495-1358-5e2a-9d72-ce59410813b3,Cliente Caixa de Som 09,spk09@example.com,+5531983000009,Regular,259.00,1,0.0
-ca39ada3-dcdb-56b6-9f25-ebe320c3d1dd,Cliente Caixa de Som 10,spk10@example.com,+5531983000010,Regular,259.00,1,0.0
-c63a8d70-2a71-5de3-aab8-77bfcf55438b,Cliente Caixa de Som 11,spk11@example.com,+5531983000011,Regular,259.00,1,0.0
-a8d17484-01c5-5826-8a2b-7787eb4243ce,Cliente Caixa de Som 12,spk12@example.com,+5531983000012,Regular,259.00,1,0.0
-5e4de06e-6a39-5049-b4f0-d13a068cee4c,Cliente Caixa de Som 13,spk13@example.com,+5531983000013,Regular,259.00,1,0.0
-bec9c4ba-d2bb-5069-bac4-c6efdb1cc650,Cliente Caixa de Som 14,spk14@example.com,+5531983000014,Regular,259.00,1,0.0
-b65a5cfa-9b04-5b74-9020-85aceeeba666,Cliente Caixa de Som 15,spk15@example.com,+5531983000015,Regular,259.00,1,0.0
-c244dc52-2fe4-5026-8216-45a5a103158c,Cliente Caixa de Som 16,spk16@example.com,+5531983000016,Regular,259.00,1,0.0
-f71f7ca9-10a0-5971-a630-032736739d5a,Cliente Caixa de Som 17,spk17@example.com,+5531983000017,Regular,259.00,1,0.0
-750dbb0b-c1ee-5e83-a372-06d72f460a81,Cliente Caixa de Som 18,spk18@example.com,+5531983000018,Regular,259.00,1,0.0
-cd1be8b8-2893-5080-b489-ebb56f258afe,Cliente Caixa de Som 19,spk19@example.com,+5531983000019,Regular,259.00,1,0.0
-686bd98b-7b9a-51ac-a435-00b027d73521,Cliente Caixa de Som 20,spk20@example.com,+5531983000020,Regular,259.00,1,0.0
-c7bc944d-ee16-5bae-9976-466adb1f4300,Cliente Caixa de Som 21,spk21@example.com,+5531983000021,Regular,259.00,1,0.0
-dffe8dfc-b504-5c88-958b-26ab8a429de0,Cliente Caixa de Som 22,spk22@example.com,+5531983000022,Regular,259.00,1,0.0
-8dbcbdd8-178b-5ef5-a6ff-7ecd78b833d2,Cliente Caixa de Som 23,spk23@example.com,+5531983000023,Regular,259.00,1,0.0
-b60c6033-0100-568a-9bc4-b61c7871fc00,Cliente Caixa de Som 24,spk24@example.com,+5531983000024,Regular,259.00,1,0.0
-033af580-2c89-538a-ab97-d1a5f818845a,Cliente Caixa de Som 25,spk25@example.com,+5531983000025,Regular,259.00,1,0.0
-4de466ed-47af-50ae-b399-a43e04d25a3e,Cliente Caixa de Som 26,spk26@example.com,+5531983000026,Regular,259.00,1,0.0
-33ec9fae-4133-59e3-81d1-4f6f2b2fe2a8,Cliente Caixa de Som 27,spk27@example.com,+5531983000027,Regular,259.00,1,0.0
-ae3c4ea2-23b9-5dfa-8d50-3f2f7b7eca57,Cliente Caixa de Som 28,spk28@example.com,+5531983000028,Regular,259.00,1,0.0
-84f9b3f5-9a29-5d9a-ba4f-8a36364e6806,Cliente Caixa de Som 29,spk29@example.com,+5531983000029,Regular,259.00,1,0.0
-c2d112af-5e95-5c3e-a2fe-eaab6778d997,Cliente Caixa de Som 30,spk30@example.com,+5531983000030,Regular,259.00,1,0.0
-986c6305-120f-57a2-b10b-efe858195c0a,Cliente Caixa de Som 31,spk31@example.com,+5531983000031,Regular,259.00,1,0.0
-434e0d86-5388-5207-8702-0b66974fc0ca,Cliente Caixa de Som 32,spk32@example.com,+5531983000032,Regular,259.00,1,0.0
-24323163-bf8d-58b0-acaa-f2653de427d9,Cliente Caixa de Som 33,spk33@example.com,+5531983000033,Regular,259.00,1,0.0
-b9ebb56b-25ba-58da-9932-299678692818,Cliente Caixa de Som 34,spk34@example.com,+5531983000034,Regular,259.00,1,0.0
-ea565049-3eed-5a65-a8a8-523a34c60215,Cliente Caixa de Som 35,spk35@example.com,+5531983000035,Regular,259.00,1,0.0
-6a777a2f-f874-5990-b3a9-c059cb9c1a0b,Cliente Caixa de Som 36,spk36@example.com,+5531983000036,Regular,259.00,1,0.0
-c3559b1d-3422-592d-8851-c4c37dbd4c3a,Cliente Caixa de Som 37,spk37@example.com,+5531983000037,Regular,259.00,1,0.0
-baeeeb75-c82a-571a-8c7b-e4524acbcdfe,Cliente Caixa de Som 38,spk38@example.com,+5531983000038,Regular,259.00,1,0.0
-ca1b8a50-5616-5742-9fe1-ed719407bc29,Cliente Caixa de Som 39,spk39@example.com,+5531983000039,Regular,259.00,1,0.0
-2c2e4a63-3c25-5c01-89db-dc31594bb130,Cliente Caixa de Som 40,spk40@example.com,+5531983000040,Regular,259.00,1,0.0
-7249b286-5bd5-5236-94bb-946fe547615f,Cliente Caixa de Som 41,spk41@example.com,+5531983000041,Regular,259.00,1,0.0
-68a4bdf8-959a-54bf-aa77-278619ac3ad9,Cliente Caixa de Som 42,spk42@example.com,+5531983000042,Regular,259.00,1,0.0
-f01ff86e-4e6b-5be9-a13a-7c3f094cd4d3,Cliente Caixa de Som 43,spk43@example.com,+5531983000043,Regular,259.00,1,0.0
-3cb9cf65-a51d-5751-83b0-ea3382724988,Cliente Caixa de Som 44,spk44@example.com,+5531983000044,Regular,259.00,1,0.0
-15e04068-f3c8-5e1d-944f-1a60528facfc,Cliente Caixa de Som 45,spk45@example.com,+5531983000045,Regular,259.00,1,0.0
-d7def857-4d34-5b4f-a06b-27f32ad7f201,Cliente Caixa de Som 46,spk46@example.com,+5531983000046,Regular,259.00,1,0.0
-125cb4b8-c14c-5ffd-9fb9-0100f5790e0e,Cliente Caixa de Som 47,spk47@example.com,+5531983000047,Regular,259.00,1,0.0
-3c4ea9af-c0fc-598f-8854-aec7ceed6ce7,Cliente Caixa de Som 48,spk48@example.com,+5531983000048,Regular,259.00,1,0.0
-d5f3439f-3926-5727-9eae-3bdd54ddce27,Cliente Caixa de Som 49,spk49@example.com,+5531983000049,Regular,259.00,1,0.0
-0063e69f-c0dc-5804-ac2d-f8502eadc88d,Cliente Caixa de Som 50,spk50@example.com,+5531983000050,Regular,259.00,1,0.0
-56899f82-cc42-5104-a2a1-c23741915f6c,Cliente Caixa de Som 51,spk51@example.com,+5531983000051,Regular,259.00,1,0.0
-55f4ae6b-06af-598a-ae55-ef79b9b38356,Cliente Caixa de Som 52,spk52@example.com,+5531983000052,Regular,259.00,1,0.0
-79cd8ef6-09b5-594f-bfd1-9e5899246a7f,Cliente Caixa de Som 53,spk53@example.com,+5531983000053,Regular,259.00,1,0.0
-25e7fcfc-4986-5506-a7c4-d0fd6272fa0f,Cliente Caixa de Som 54,spk54@example.com,+5531983000054,Regular,259.00,1,0.0
-20a3d566-7503-5385-8bdd-2f7587769ad5,Cliente Caixa de Som 55,spk55@example.com,+5531983000055,Regular,259.00,1,0.0
-90e011a4-71fd-5822-bbbb-45b599c57e60,Cliente Caixa de Som 56,spk56@example.com,+5531983000056,Regular,259.00,1,0.0
-5f627c1a-3763-59e0-bad3-353cb8ee85f1,Cliente Caixa de Som 57,spk57@example.com,+5531983000057,Regular,259.00,1,0.0
-a9e8fca3-5c04-5eef-b1f8-0e805662f78e,Cliente Caixa de Som 58,spk58@example.com,+5531983000058,Regular,259.00,1,0.0
-a44d2862-b5bf-5574-b970-cc2f7614ad7b,Cliente Caixa de Som 59,spk59@example.com,+5531983000059,Regular,259.00,1,0.0
-adf7b242-6db0-5b06-9941-0dff45319666,Cliente Caixa de Som 60,spk60@example.com,+5531983000060,Regular,259.00,1,0.0
-63e27e33-49df-54d7-915b-4a1a6dff8d05,Cliente Caixa de Som 61,spk61@example.com,+5531983000061,Regular,259.00,1,0.0
-dd3456c9-26d8-5846-a09a-8842ad4b275b,Cliente Caixa de Som 62,spk62@example.com,+5531983000062,Regular,259.00,1,0.0
-31dc6e72-d817-5dd3-a58d-2b6e93316fd7,Cliente Caixa de Som 63,spk63@example.com,+5531983000063,Regular,259.00,1,0.0
-bc0352e7-2436-5dac-bdee-948d55c589b9,Cliente Caixa de Som 64,spk64@example.com,+5531983000064,Regular,259.00,1,0.0
-1babb764-beec-5d45-bb75-c0c65bb2b631,Cliente Caixa de Som 65,spk65@example.com,+5531983000065,Regular,259.00,1,0.0
-8a8a074d-6868-52f7-905a-b7209fe9b6ef,Cliente Caixa de Som 66,spk66@example.com,+5531983000066,Regular,259.00,1,0.0
-4371ebd4-c096-5a3a-8aec-2b3c29026566,Cliente Caixa de Som 67,spk67@example.com,+5531983000067,Regular,259.00,1,0.0
-f62300ad-7360-5647-ad6b-433a0f1bf9d9,Cliente Caixa de Som 68,spk68@example.com,+5531983000068,Regular,259.00,1,0.0
-f345c45d-0aa7-541c-8f55-5279992de04f,Cliente Caixa de Som 69,spk69@example.com,+5531983000069,Regular,259.00,1,0.0
-cc8d699f-bf71-54e7-a651-2c9733547170,Cliente Caixa de Som 70,spk70@example.com,+5531983000070,Regular,259.00,1,0.0
-0344a7db-ddc2-5923-b3f1-0b8cfcc5b642,Cliente Caixa de Som 101,spk101@example.com,+5531983000101,Regular,259.00,1,0.0
-3c41167c-e756-54d7-9c40-170b7b1cdf5f,Cliente Caixa de Som 102,spk102@example.com,+5531983000102,Regular,259.00,1,0.0
+customer_id,name,email,phone
+a1111111-1111-1111-1111-111111111111,Carlos Alberto VIP,carlos.vip@example.com,+5511987654321
+b2222222-2222-2222-2222-222222222222,Mariana Souza,mariana.souza@example.com,+5511976543210
+c3333333-3333-3333-3333-333333333333,Lucas Silencioso,lucas.silva@example.com,+5511912345678
+d4444444-4444-4444-4444-444444444444,Beatriz Silenciosa,beatriz.oliveira@example.com,+5521998877665
+e5555555-5555-5555-5555-555555555555,Fernanda Alergia,fernanda.alergia@example.com,+5531988771122
+f6666666-6666-6666-6666-666666666666,Marcos Suspeito,marcos.suspeito@example.com,+5541991122334
+ee66c3dd-f082-51cd-9b9b-fc46bbe15cde,Rafael Sem Serial,rafael.sem.serial@example.com,+5511955554444
+10000000-0000-0000-0000-000000000001,Consumidor Historico 01,historico01@example.com,+5511990000001
+10000000-0000-0000-0000-000000000002,Consumidor Historico 02,historico02@example.com,+5511990000002
+10000000-0000-0000-0000-000000000003,Consumidor Historico 03,historico03@example.com,+5511990000003
+10000000-0000-0000-0000-000000000004,Consumidor Historico 04,historico04@example.com,+5511990000004
+10000000-0000-0000-0000-000000000005,Consumidor Historico 05,historico05@example.com,+5511990000005
+10000000-0000-0000-0000-000000000006,Consumidor Historico 06,historico06@example.com,+5511990000006
+10000000-0000-0000-0000-000000000007,Consumidor Historico 07,historico07@example.com,+5511990000007
+10000000-0000-0000-0000-000000000008,Consumidor Historico 08,historico08@example.com,+5511990000008
+10000000-0000-0000-0000-000000000009,Consumidor Historico 09,historico09@example.com,+5511990000009
+10000000-0000-0000-0000-000000000010,Consumidor Historico 10,historico10@example.com,+5511990000010
+10000000-0000-0000-0000-000000000011,Consumidor Historico 11,historico11@example.com,+5511990000011
+10000000-0000-0000-0000-000000000012,Consumidor Historico 12,historico12@example.com,+5511990000012
+10000000-0000-0000-0000-000000000013,Consumidor Historico 13,historico13@example.com,+5511990000013
+10000000-0000-0000-0000-000000000014,Consumidor Historico 14,historico14@example.com,+5511990000014
+10000000-0000-0000-0000-000000000015,Consumidor Historico 15,historico15@example.com,+5511990000015
+10000000-0000-0000-0000-000000000016,Consumidor Historico 16,historico16@example.com,+5511990000016
+10000000-0000-0000-0000-000000000017,Consumidor Historico 17,historico17@example.com,+5511990000017
+10000000-0000-0000-0000-000000000018,Consumidor Historico 18,historico18@example.com,+5511990000018
+10000000-0000-0000-0000-000000000019,Consumidor Historico 19,historico19@example.com,+5511990000019
+10000000-0000-0000-0000-000000000020,Consumidor Historico 20,historico20@example.com,+5511990000020
+10000000-0000-0000-0000-000000000021,Consumidor Historico 21,historico21@example.com,+5511990000021
+10000000-0000-0000-0000-000000000022,Consumidor Historico 22,historico22@example.com,+5511990000022
+10000000-0000-0000-0000-000000000023,Consumidor Historico 23,historico23@example.com,+5511990000023
+10000000-0000-0000-0000-000000000024,Consumidor Historico 24,historico24@example.com,+5511990000024
+10000000-0000-0000-0000-000000000025,Consumidor Historico 25,historico25@example.com,+5511990000025
+10000000-0000-0000-0000-000000000026,Consumidor Historico 26,historico26@example.com,+5511990000026
+10000000-0000-0000-0000-000000000027,Consumidor Historico 27,historico27@example.com,+5511990000027
+10000000-0000-0000-0000-000000000028,Consumidor Historico 28,historico28@example.com,+5511990000028
+10000000-0000-0000-0000-000000000029,Consumidor Historico 29,historico29@example.com,+5511990000029
+10000000-0000-0000-0000-000000000030,Consumidor Historico 30,historico30@example.com,+5511990000030
+10000000-0000-0000-0000-000000000031,Consumidor Historico 31,historico31@example.com,+5511990000031
+10000000-0000-0000-0000-000000000032,Consumidor Historico 32,historico32@example.com,+5511990000032
+10000000-0000-0000-0000-000000000033,Consumidor Historico 33,historico33@example.com,+5511990000033
+10000000-0000-0000-0000-000000000034,Consumidor Historico 34,historico34@example.com,+5511990000034
+10000000-0000-0000-0000-000000000035,Consumidor Historico 35,historico35@example.com,+5511990000035
+10000000-0000-0000-0000-000000000036,Consumidor Historico 36,historico36@example.com,+5511990000036
+10000000-0000-0000-0000-000000000037,Consumidor Historico 37,historico37@example.com,+5511990000037
+10000000-0000-0000-0000-000000000038,Consumidor Historico 38,historico38@example.com,+5511990000038
+10000000-0000-0000-0000-000000000039,Consumidor Historico 39,historico39@example.com,+5511990000039
+10000000-0000-0000-0000-000000000040,Consumidor Historico 40,historico40@example.com,+5511990000040
+10000000-0000-0000-0000-000000000041,Consumidor Historico 41,historico41@example.com,+5511990000041
+10000000-0000-0000-0000-000000000042,Consumidor Historico 42,historico42@example.com,+5511990000042
+10000000-0000-0000-0000-000000000043,Consumidor Historico 43,historico43@example.com,+5511990000043
+10000000-0000-0000-0000-000000000044,Consumidor Historico 44,historico44@example.com,+5511990000044
+10000000-0000-0000-0000-000000000045,Consumidor Historico 45,historico45@example.com,+5511990000045
+10000000-0000-0000-0000-000000000046,Consumidor Historico 46,historico46@example.com,+5511990000046
+10000000-0000-0000-0000-000000000047,Consumidor Historico 47,historico47@example.com,+5511990000047
+10000000-0000-0000-0000-000000000048,Consumidor Historico 48,historico48@example.com,+5511990000048
+10000000-0000-0000-0000-000000000049,Consumidor Historico 49,historico49@example.com,+5511990000049
+f369a068-743c-5ea8-9012-52931a45b499,Comprador Silencioso 01,silencioso01@example.com,+5511981000001
+02625feb-a2d7-53f0-a782-8f0c9d00eaf4,Comprador Silencioso 02,silencioso02@example.com,+5511981000002
+147dd06b-2ab2-50ad-bb2b-f2495c7d9553,Comprador Silencioso 03,silencioso03@example.com,+5511981000003
+fbffed1f-d79b-54ae-94e9-b87f9bbd5617,Comprador Silencioso 04,silencioso04@example.com,+5511981000004
+74325309-a2a2-54b9-ae28-f6067ea2d1cb,Comprador Silencioso 05,silencioso05@example.com,+5511981000005
+4d72918e-71d6-51e7-bc12-2bc1293515dc,Comprador Silencioso 06,silencioso06@example.com,+5511981000006
+fb1f9646-acd5-572c-a929-d6b52c565f98,Comprador Silencioso 07,silencioso07@example.com,+5511981000007
+be8ae1e7-4973-5b00-96b9-965d7aa22404,Comprador Silencioso 08,silencioso08@example.com,+5511981000008
+30cc595f-109e-50a8-b807-ec220114b547,Comprador Silencioso 09,silencioso09@example.com,+5511981000009
+4c7ded53-8d4b-54ab-af59-31a5f73d29c3,Comprador Silencioso 10,silencioso10@example.com,+5511981000010
+585f69d8-3388-512a-8b14-41b5544e2910,Comprador Silencioso 11,silencioso11@example.com,+5511981000011
+a736cffc-1a2b-57c3-be84-b4cbec6101bc,Comprador Silencioso 12,silencioso12@example.com,+5511981000012
+dacf8cb8-91db-5824-9f61-3a112a2b7e58,Comprador Silencioso 13,silencioso13@example.com,+5511981000013
+72e2f197-17fe-5645-9c51-111155606e8e,Comprador Silencioso 14,silencioso14@example.com,+5511981000014
+25d6b393-c5c1-5f62-815a-60de4ea06326,Comprador Silencioso 15,silencioso15@example.com,+5511981000015
+b31763de-5ab0-58a2-8c43-2e0ff858579c,Comprador Silencioso 16,silencioso16@example.com,+5511981000016
+4463fe27-bed3-594c-aad1-752c2d786f1c,Comprador Silencioso 17,silencioso17@example.com,+5511981000017
+4ebe5cb7-705a-5c55-a7fb-666c6d02d7c4,Comprador Silencioso 18,silencioso18@example.com,+5511981000018
+4660023b-1871-5288-9dd0-0c16c924b47f,Comprador Silencioso 19,silencioso19@example.com,+5511981000019
+8bd06f09-68d8-531f-bf18-63d81c3ef38f,Comprador Silencioso 20,silencioso20@example.com,+5511981000020
+1ca6bb56-ff42-54ec-9458-96f2cb0f2f61,Comprador Silencioso 21,silencioso21@example.com,+5511981000021
+c9d08337-f3d3-5daf-8927-484912c60432,Comprador Silencioso 22,silencioso22@example.com,+5511981000022
+07777d66-a2bb-5ca7-912b-f74ea681693d,Comprador Silencioso 23,silencioso23@example.com,+5511981000023
+ee4b1518-0a8e-5b77-b715-452400223ff7,Comprador Silencioso 24,silencioso24@example.com,+5511981000024
+ff8e5ca4-7ccf-511c-b603-b0f49ef0c3be,Comprador Silencioso 25,silencioso25@example.com,+5511981000025
+2b38be85-f70c-546a-847e-50c2ad114d57,Comprador Silencioso 26,silencioso26@example.com,+5511981000026
+bf12e0e2-2ab6-5dab-95aa-d3189c901715,Comprador Silencioso 27,silencioso27@example.com,+5511981000027
+196f0b12-5c3c-51ef-93a9-f79ca6c24bca,Comprador Silencioso 28,silencioso28@example.com,+5511981000028
+8515a34f-d2f3-5255-b463-53ee2522b98f,Comprador Silencioso 29,silencioso29@example.com,+5511981000029
+0a9ec779-e6d1-5220-85a2-0426be858835,Comprador Silencioso 30,silencioso30@example.com,+5511981000030
+62219d56-ab98-5146-b866-857301661a07,Cliente Lote Anterior 01,lote.anterior01@example.com,+5511982000001
+41588d7e-e668-5638-bb1e-67e4977380e6,Cliente Lote Anterior 02,lote.anterior02@example.com,+5511982000002
+b39772ba-0ed4-58f5-ac33-fbd8d48942a4,Cliente Caixa de Som 01,spk01@example.com,+5531983000001
+bb8a0b2c-7f2c-5c83-8c48-963a406a8ece,Cliente Caixa de Som 02,spk02@example.com,+5531983000002
+f23cf084-5cd4-5ba8-967e-51984654775d,Cliente Caixa de Som 03,spk03@example.com,+5531983000003
+79bac265-cf22-56c4-a9d9-190cf52ed810,Cliente Caixa de Som 04,spk04@example.com,+5531983000004
+712ea26e-2aa0-580f-8578-02156dc03f1e,Cliente Caixa de Som 05,spk05@example.com,+5531983000005
+be99bb94-2611-57a8-bc3a-182dd75400a2,Cliente Caixa de Som 06,spk06@example.com,+5531983000006
+efa9e4ee-022c-5010-9906-6653ff6da134,Cliente Caixa de Som 07,spk07@example.com,+5531983000007
+d1cdeb81-f6bb-5948-8607-d3877a7c18e2,Cliente Caixa de Som 08,spk08@example.com,+5531983000008
+fd418495-1358-5e2a-9d72-ce59410813b3,Cliente Caixa de Som 09,spk09@example.com,+5531983000009
+ca39ada3-dcdb-56b6-9f25-ebe320c3d1dd,Cliente Caixa de Som 10,spk10@example.com,+5531983000010
+c63a8d70-2a71-5de3-aab8-77bfcf55438b,Cliente Caixa de Som 11,spk11@example.com,+5531983000011
+a8d17484-01c5-5826-8a2b-7787eb4243ce,Cliente Caixa de Som 12,spk12@example.com,+5531983000012
+5e4de06e-6a39-5049-b4f0-d13a068cee4c,Cliente Caixa de Som 13,spk13@example.com,+5531983000013
+bec9c4ba-d2bb-5069-bac4-c6efdb1cc650,Cliente Caixa de Som 14,spk14@example.com,+5531983000014
+b65a5cfa-9b04-5b74-9020-85aceeeba666,Cliente Caixa de Som 15,spk15@example.com,+5531983000015
+c244dc52-2fe4-5026-8216-45a5a103158c,Cliente Caixa de Som 16,spk16@example.com,+5531983000016
+f71f7ca9-10a0-5971-a630-032736739d5a,Cliente Caixa de Som 17,spk17@example.com,+5531983000017
+750dbb0b-c1ee-5e83-a372-06d72f460a81,Cliente Caixa de Som 18,spk18@example.com,+5531983000018
+cd1be8b8-2893-5080-b489-ebb56f258afe,Cliente Caixa de Som 19,spk19@example.com,+5531983000019
+686bd98b-7b9a-51ac-a435-00b027d73521,Cliente Caixa de Som 20,spk20@example.com,+5531983000020
+c7bc944d-ee16-5bae-9976-466adb1f4300,Cliente Caixa de Som 21,spk21@example.com,+5531983000021
+dffe8dfc-b504-5c88-958b-26ab8a429de0,Cliente Caixa de Som 22,spk22@example.com,+5531983000022
+8dbcbdd8-178b-5ef5-a6ff-7ecd78b833d2,Cliente Caixa de Som 23,spk23@example.com,+5531983000023
+b60c6033-0100-568a-9bc4-b61c7871fc00,Cliente Caixa de Som 24,spk24@example.com,+5531983000024
+033af580-2c89-538a-ab97-d1a5f818845a,Cliente Caixa de Som 25,spk25@example.com,+5531983000025
+4de466ed-47af-50ae-b399-a43e04d25a3e,Cliente Caixa de Som 26,spk26@example.com,+5531983000026
+33ec9fae-4133-59e3-81d1-4f6f2b2fe2a8,Cliente Caixa de Som 27,spk27@example.com,+5531983000027
+ae3c4ea2-23b9-5dfa-8d50-3f2f7b7eca57,Cliente Caixa de Som 28,spk28@example.com,+5531983000028
+84f9b3f5-9a29-5d9a-ba4f-8a36364e6806,Cliente Caixa de Som 29,spk29@example.com,+5531983000029
+c2d112af-5e95-5c3e-a2fe-eaab6778d997,Cliente Caixa de Som 30,spk30@example.com,+5531983000030
+986c6305-120f-57a2-b10b-efe858195c0a,Cliente Caixa de Som 31,spk31@example.com,+5531983000031
+434e0d86-5388-5207-8702-0b66974fc0ca,Cliente Caixa de Som 32,spk32@example.com,+5531983000032
+24323163-bf8d-58b0-acaa-f2653de427d9,Cliente Caixa de Som 33,spk33@example.com,+5531983000033
+b9ebb56b-25ba-58da-9932-299678692818,Cliente Caixa de Som 34,spk34@example.com,+5531983000034
+ea565049-3eed-5a65-a8a8-523a34c60215,Cliente Caixa de Som 35,spk35@example.com,+5531983000035
+6a777a2f-f874-5990-b3a9-c059cb9c1a0b,Cliente Caixa de Som 36,spk36@example.com,+5531983000036
+c3559b1d-3422-592d-8851-c4c37dbd4c3a,Cliente Caixa de Som 37,spk37@example.com,+5531983000037
+baeeeb75-c82a-571a-8c7b-e4524acbcdfe,Cliente Caixa de Som 38,spk38@example.com,+5531983000038
+ca1b8a50-5616-5742-9fe1-ed719407bc29,Cliente Caixa de Som 39,spk39@example.com,+5531983000039
+2c2e4a63-3c25-5c01-89db-dc31594bb130,Cliente Caixa de Som 40,spk40@example.com,+5531983000040
+7249b286-5bd5-5236-94bb-946fe547615f,Cliente Caixa de Som 41,spk41@example.com,+5531983000041
+68a4bdf8-959a-54bf-aa77-278619ac3ad9,Cliente Caixa de Som 42,spk42@example.com,+5531983000042
+f01ff86e-4e6b-5be9-a13a-7c3f094cd4d3,Cliente Caixa de Som 43,spk43@example.com,+5531983000043
+3cb9cf65-a51d-5751-83b0-ea3382724988,Cliente Caixa de Som 44,spk44@example.com,+5531983000044
+15e04068-f3c8-5e1d-944f-1a60528facfc,Cliente Caixa de Som 45,spk45@example.com,+5531983000045
+d7def857-4d34-5b4f-a06b-27f32ad7f201,Cliente Caixa de Som 46,spk46@example.com,+5531983000046
+125cb4b8-c14c-5ffd-9fb9-0100f5790e0e,Cliente Caixa de Som 47,spk47@example.com,+5531983000047
+3c4ea9af-c0fc-598f-8854-aec7ceed6ce7,Cliente Caixa de Som 48,spk48@example.com,+5531983000048
+d5f3439f-3926-5727-9eae-3bdd54ddce27,Cliente Caixa de Som 49,spk49@example.com,+5531983000049
+0063e69f-c0dc-5804-ac2d-f8502eadc88d,Cliente Caixa de Som 50,spk50@example.com,+5531983000050
+56899f82-cc42-5104-a2a1-c23741915f6c,Cliente Caixa de Som 51,spk51@example.com,+5531983000051
+55f4ae6b-06af-598a-ae55-ef79b9b38356,Cliente Caixa de Som 52,spk52@example.com,+5531983000052
+79cd8ef6-09b5-594f-bfd1-9e5899246a7f,Cliente Caixa de Som 53,spk53@example.com,+5531983000053
+25e7fcfc-4986-5506-a7c4-d0fd6272fa0f,Cliente Caixa de Som 54,spk54@example.com,+5531983000054
+20a3d566-7503-5385-8bdd-2f7587769ad5,Cliente Caixa de Som 55,spk55@example.com,+5531983000055
+90e011a4-71fd-5822-bbbb-45b599c57e60,Cliente Caixa de Som 56,spk56@example.com,+5531983000056
+5f627c1a-3763-59e0-bad3-353cb8ee85f1,Cliente Caixa de Som 57,spk57@example.com,+5531983000057
+a9e8fca3-5c04-5eef-b1f8-0e805662f78e,Cliente Caixa de Som 58,spk58@example.com,+5531983000058
+a44d2862-b5bf-5574-b970-cc2f7614ad7b,Cliente Caixa de Som 59,spk59@example.com,+5531983000059
+adf7b242-6db0-5b06-9941-0dff45319666,Cliente Caixa de Som 60,spk60@example.com,+5531983000060
+63e27e33-49df-54d7-915b-4a1a6dff8d05,Cliente Caixa de Som 61,spk61@example.com,+5531983000061
+dd3456c9-26d8-5846-a09a-8842ad4b275b,Cliente Caixa de Som 62,spk62@example.com,+5531983000062
+31dc6e72-d817-5dd3-a58d-2b6e93316fd7,Cliente Caixa de Som 63,spk63@example.com,+5531983000063
+bc0352e7-2436-5dac-bdee-948d55c589b9,Cliente Caixa de Som 64,spk64@example.com,+5531983000064
+1babb764-beec-5d45-bb75-c0c65bb2b631,Cliente Caixa de Som 65,spk65@example.com,+5531983000065
+8a8a074d-6868-52f7-905a-b7209fe9b6ef,Cliente Caixa de Som 66,spk66@example.com,+5531983000066
+4371ebd4-c096-5a3a-8aec-2b3c29026566,Cliente Caixa de Som 67,spk67@example.com,+5531983000067
+f62300ad-7360-5647-ad6b-433a0f1bf9d9,Cliente Caixa de Som 68,spk68@example.com,+5531983000068
+f345c45d-0aa7-541c-8f55-5279992de04f,Cliente Caixa de Som 69,spk69@example.com,+5531983000069
+cc8d699f-bf71-54e7-a651-2c9733547170,Cliente Caixa de Som 70,spk70@example.com,+5531983000070
+0344a7db-ddc2-5923-b3f1-0b8cfcc5b642,Cliente Caixa de Som 101,spk101@example.com,+5531983000101
+3c41167c-e756-54d7-9c40-170b7b1cdf5f,Cliente Caixa de Som 102,spk102@example.com,+5531983000102
+e243fbae-28bc-537c-ade3-c58945b4176a,Ana Dias,ana.dias.00@example.com,+5511975000000
+871326d4-8032-52b0-affd-c228fb81538f,Bruno Nunes,bruno.nunes.01@example.com,+5511975000001
+65e80d0c-f33d-5f6a-a84c-52c92f05a368,Camila Vieira,camila.vieira.02@example.com,+5511975000002
+905a6b54-46e6-573a-9b7f-2a0d4477c3cd,Diego Esteves,diego.esteves.03@example.com,+5511975000003
+4761bcb7-6989-5a33-b96b-21d1a3889127,Eduarda Oliveira,eduarda.oliveira.04@example.com,+5511975000004
+e5fc9974-5b03-5b16-af2b-b9aa8cdc7e10,Felipe Xavier,felipe.xavier.05@example.com,+5511975000005
+0a9dd469-bcf6-53ee-b365-0580b08a74ec,Gabriela Ferreira,gabriela.ferreira.06@example.com,+5511975000006
+c97b4ffc-59b7-5249-8c6d-30827397e331,Henrique Pereira,henrique.pereira.07@example.com,+5511975000007
+5daeab28-b45f-5825-9797-10e2c1295f89,Isabela Zanetti,isabela.zanetti.08@example.com,+5511975000008
+d5e28752-3250-5043-90a2-f4d33c0d0d0a,Joao Gomes,joao.gomes.09@example.com,+5511975000009
+141d6d53-3d10-5fd2-923b-b998aef2d833,Larissa Queiroz,larissa.queiroz.10@example.com,+5511975000010
+13142513-2a89-5951-934f-5140ac56c395,Mateus Almeida,mateus.almeida.11@example.com,+5511975000011
+58f54d79-8006-5e80-88ea-b5deaffd1c7a,Natalia Hora,natalia.hora.12@example.com,+5511975000012
+f7dd1022-8e56-524a-8b50-d95dcbeb693d,Otavio Ribeiro,otavio.ribeiro.13@example.com,+5511975000013
+1153b090-8861-565f-a606-bb82bc40df43,Paula Barbosa,paula.barbosa.14@example.com,+5511975000014
+7aba4803-9b54-5750-aa00-957a029458e4,Rodrigo Lima,rodrigo.lima.15@example.com,+5511975000015
+fe0298aa-1909-5dd9-9e3c-09af57b75822,Sofia Santos,sofia.santos.16@example.com,+5511975000016
+c555f414-4b55-52c0-86e7-3008aa106bbd,Thiago Cardoso,thiago.cardoso.17@example.com,+5511975000017
+7525c54a-162d-53e4-b18c-f6593104aaf8,Vanessa Martins,vanessa.martins.18@example.com,+5511975000018
+f42fa6dd-af0e-5ab1-9d85-86d2447cea8b,Yuri Teixeira,yuri.teixeira.19@example.com,+5511975000019
+70d3ed1f-f284-5e8c-bfab-feb0e43ed362,Ana Esteves,ana.esteves.20@example.com,+5511975000020
+dda89f01-db5a-501f-92ab-d4f55bcbdbd7,Bruno Oliveira,bruno.oliveira.21@example.com,+5511975000021
+eff81254-2222-5e00-b5ce-b1fd92b0d905,Camila Xavier,camila.xavier.22@example.com,+5511975000022
+36dc8854-a286-5032-973c-b73ce3a5f87e,Diego Ferreira,diego.ferreira.23@example.com,+5511975000023
+0e207017-37c9-52bf-9d43-f5cc44f81270,Eduarda Pereira,eduarda.pereira.24@example.com,+5511975000024
+48b7e1a8-c93f-5b25-bfb2-7fa4471b0b37,Felipe Zanetti,felipe.zanetti.25@example.com,+5511975000025
+f8c1b5c4-ede1-531c-9d62-e60e3f4b99a9,Gabriela Gomes,gabriela.gomes.26@example.com,+5511975000026
+0537cf9e-75b5-5dd8-928d-19bdaf4db861,Henrique Queiroz,henrique.queiroz.27@example.com,+5511975000027
+718e5827-dad0-536f-b8ea-22d3fc904a93,Isabela Almeida,isabela.almeida.28@example.com,+5511975000028
+2fa4e061-f7cb-564d-94ea-5df595487808,Joao Hora,joao.hora.29@example.com,+5511975000029
+62a218d1-5793-552e-ac5a-ffc1c8229a70,Larissa Ribeiro,larissa.ribeiro.30@example.com,+5511975000030
+84685ccf-110e-5c8d-80f0-a6aa2c9e6967,Mateus Barbosa,mateus.barbosa.31@example.com,+5511975000031
+90e87d7b-2031-53ad-95bc-091659c20fd2,Natalia Lima,natalia.lima.32@example.com,+5511975000032
+1cceea49-2948-5811-8cdb-facfc93a36e8,Otavio Santos,otavio.santos.33@example.com,+5511975000033
+b9421eb0-20b8-5a10-bdc6-d11de1b134b6,Paula Cardoso,paula.cardoso.34@example.com,+5511975000034
+c29c86ba-6b6c-5358-8f9a-42e5495e23ca,Rodrigo Martins,rodrigo.martins.35@example.com,+5511975000035
+8da1b4f9-1aff-5a48-9630-5f8245332169,Sofia Teixeira,sofia.teixeira.36@example.com,+5511975000036
+1a0ab4d6-9027-58c4-9e8f-d6b85ee79ade,Thiago Dias,thiago.dias.37@example.com,+5511975000037

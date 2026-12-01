@@ -14,6 +14,7 @@ Ele recebe reclamações de **WhatsApp, e-mail e Reclame Aqui**, faz a triagem e
 |---|---|
 | Modelo de dados (clientes, pedidos, lotes, unidades com número de série, alertas, auditoria) | ✅ pronto |
 | Dados sintéticos reprodutíveis, com uma causa de defeito plantada para avaliar o agente | ✅ pronto |
+| Histórico de clientes: vários pedidos, compensações, rastreio de entrega, conversas e 80 mensagens rotuladas em 6 intenções | ✅ pronto |
 | Taxa de falha do lote por **unidades distintas** e compradores silenciosos **por pedido** | ✅ pronto |
 | Servidor MCP (HTTP) com ferramentas de consulta e de investigação, só leitura | ✅ pronto |
 | Camada de LLM trocável por configuração (Ollama local ou API compatível com OpenAI) | ✅ pronto |
@@ -83,6 +84,7 @@ Os agentes têm **autonomia proporcional à reversibilidade**: podem ler e anali
 - **Probabilístico ≠ determinístico.** O LLM interpreta e investiga; cálculos, regras de negócio e travas de segurança são código testado. O LLM nunca executa SQL.
 - **A taxa conta unidades, não reclamações.** Contar tickets fazia um lote parecer crítico (51%) quando só 49 unidades tinham defeito. Os testes cobrem a duplicata, a reclamação sem número de série e o serial de outro lote.
 - **Ferramentas desenhadas para um modelo pequeno.** Poucas ferramentas, argumentos enumerados, respostas de até ~400 tokens com taxas já normalizadas, dados pessoais mascarados e garantia testada de que nada é escrito no banco.
+- **Uma fonte da verdade para o cliente.** Tier (VIP, Regular, New), valor gasto e taxa de devolução não são gravados: são calculados a partir de pedidos e compensações, numa data de referência explícita. Antes, um cliente tinha "12 pedidos" gravados e 1 pedido no banco.
 - **Agente avaliável por construção.** Os dados sintéticos plantam uma causa conhecida (linha de produção L2) e distratores (transportadora, semana de compra), para medir se o agente acerta em vez de opinar.
 - **Autonomia limitada pelo código, não pelo prompt.** O investigador escolhe as próprias análises, mas a lista de ferramentas, o número de passos, o tempo e o contexto são travas do código. O relatório registra o que ele de fato chamou (dado do código, não declaração do modelo), e qualquer falha vira "causa indeterminada".
 - **LLM local, provedor trocável.** Ollama com `qwen3:4b-instruct` numa GPU de 4 GB. A escolha do modelo foi medida: a variante com raciocínio era ~6× mais lenta na mesma tarefa.
@@ -186,7 +188,7 @@ api/  ui/        ⏳ webhooks e interface
 llm/             ✅ fábrica de modelos por papel e dublê para testes
 mcp_server/      ✅ servidor MCP e ferramentas (consulta, contenção, investigação)
 core/            ✅ configuração, modelo de dados, contratos, política, privacidade, auditoria
-data/            ✅ dados sintéticos reprodutíveis
+data/            ✅ dados sintéticos reprodutíveis; data/source/ guarda as mensagens rotuladas
 scripts/         ✅ geração de dados, carga do banco, execução do investigador e avaliação
 tests/           ✅ testes unitários, de integração e smoke test do LLM
 ```

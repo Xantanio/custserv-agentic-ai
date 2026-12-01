@@ -68,13 +68,11 @@ class StandardTicket(BaseSchema):
 # Customer Schemas
 # -----------------------------------------------------------------------------
 class CustomerBase(BaseSchema):
+    """Só dados de identificação. Tier, valor, pedidos e devoluções são CALCULADOS (D38)."""
+
     name: str = Field(..., max_length=255)
     email: str = Field(..., max_length=255)
     phone: str = Field(..., max_length=50)
-    tier: CustomerTier = Field(default=CustomerTier.REGULAR)
-    lifetime_value: Decimal = Field(default=Decimal("0.00"), ge=0)
-    total_orders: int = Field(default=0, ge=0)
-    return_rate: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class CustomerCreate(CustomerBase):
@@ -83,6 +81,26 @@ class CustomerCreate(CustomerBase):
 
 class CustomerRead(CustomerBase):
     customer_id: uuid.UUID
+
+
+class CustomerMetrics(BaseSchema):
+    """Campos derivados do cliente, calculados de pedidos e compensações numa data de referência (D38).
+
+    `as_of` é explícito: "últimos 6 meses" e "1 ano de casa" dependem de quando se pergunta, e sem
+    data fixa o resultado mudaria sozinho com o tempo (e os testes também).
+    """
+
+    customer_id: uuid.UUID
+    as_of: datetime
+    total_orders: int = Field(..., ge=0)
+    delivered_orders: int = Field(..., ge=0)
+    first_order_at: Optional[datetime] = Field(default=None, description="Data do primeiro pedido (tempo de casa)")
+    lifetime_value: Decimal = Field(..., description="Valor líquido de toda a vida: pedidos menos reembolsos aprovados")
+    spend_last_6m: Decimal = Field(..., description="Valor líquido dos pedidos dos últimos 6 meses")
+    returns_count: int = Field(..., ge=0, description="Reembolsos e trocas aprovados (cupom não conta)")
+    return_rate: float = Field(..., ge=0.0, le=1.0, description="returns_count / delivered_orders")
+    tier: CustomerTier
+    tier_rule_id: str
 
 
 # -----------------------------------------------------------------------------
