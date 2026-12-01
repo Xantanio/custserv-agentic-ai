@@ -33,6 +33,17 @@ RULE_TIER_REGULAR = "customer.tier.regular_v1"
 # cupom não conta) / pedidos entregues.
 RETURN_COMPENSATION_KINDS = frozenset({"refund", "replacement"})
 
+# Compensações que NÃO são devolução (D39): o produto não volta. Ficam FORA da taxa de
+# devolução e ganham contagem própria, porque são vetores conhecidos de fraude:
+#   partial_refund: dinheiro de volta e o cliente fica com o produto ("me dá desconto que eu fico")
+#   reshipment:     reenvio por extravio ("não recebi")
+# As regras de risco (limiares, janelas) são da Etapa 7, decididas pelo dono.
+PARTIAL_REFUND_KIND = "partial_refund"
+RESHIPMENT_KIND = "reshipment"
+COMPENSATION_KINDS = frozenset({"refund", "replacement", "coupon", PARTIAL_REFUND_KIND, RESHIPMENT_KIND})
+# Devolvem dinheiro do pedido: descontam do gasto líquido (valor e VIP).
+MONEY_BACK_KINDS = frozenset({"refund", PARTIAL_REFUND_KIND})
+
 # Suspeita de fraude (D38, revisado): taxa de devolução >= 30%, em qualquer tier, MAS só com
 # amostra mínima. 4 pedidos entregues é o menor número em que UMA devolução não dispara
 # (1/4 = 25%); com 3, uma troca por defeito já daria 33%.

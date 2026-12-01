@@ -8,8 +8,9 @@ Regras (limiares em `core/policy_config.py`):
 * VIP: primeiro pedido há pelo menos 1 ano E gasto líquido nos últimos 6 meses >= R$ 2.000.
 * New: no máximo 1 pedido.
 * Regular: o resto.
-* Gasto líquido: valor dos pedidos menos REEMBOLSOS aprovados desses pedidos
-  (troca e cupom não devolvem dinheiro do pedido).
+* Gasto líquido: valor dos pedidos menos reembolsos (totais e PARCIAIS) aprovados
+  desses pedidos (troca, reenvio e cupom não devolvem dinheiro do pedido).
+* Reembolso parcial e reenvio NÃO são devolução (D39): contagens próprias.
 * Taxa de devolução: reembolsos e trocas aprovados / pedidos entregues.
 * Suspeita de fraude: taxa >= 30% com pelo menos 4 pedidos entregues.
 """
@@ -41,7 +42,7 @@ class OrderFact:
 @dataclass(frozen=True)
 class CompensationFact:
     order_id: str
-    kind: str          # refund | replacement | coupon
+    kind: str          # refund | replacement | coupon | partial_refund | reshipment
     amount: Decimal
     status: str        # pending | approved | rejected
     created_at: datetime
@@ -59,7 +60,7 @@ def compute_customer_metrics(
 
     refunded_by_order: dict[str, Decimal] = {}
     for c in approved:
-        if c.kind == "refund":
+        if c.kind in policy.MONEY_BACK_KINDS:
             refunded_by_order[c.order_id] = refunded_by_order.get(c.order_id, Decimal("0")) + c.amount
 
     def net(order: OrderFact) -> Decimal:
@@ -92,6 +93,8 @@ def compute_customer_metrics(
         spend_last_6m=spend_6m.quantize(Decimal("0.01")),
         returns_count=returns,
         return_rate=round(return_rate, 4),
+        partial_refunds_count=sum(1 for c in approved if c.kind == policy.PARTIAL_REFUND_KIND),
+        reshipments_count=sum(1 for c in approved if c.kind == policy.RESHIPMENT_KIND),
         tier=tier,
         tier_rule_id=rule,
     )

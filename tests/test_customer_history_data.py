@@ -138,13 +138,17 @@ def test_compensations_are_coherent(d):
         order = d["orders"][c["order_id"]]
         evs, _ = _timeline(d, c["order_id"])
         assert order["customer_id"] == c["customer_id"]
-        assert c["kind"] in {"refund", "replacement", "coupon"}
+        assert c["kind"] in {"refund", "replacement", "coupon", "partial_refund", "reshipment"}
         assert c["status"] in {"pending", "approved", "rejected"}
         assert _dt(order["purchase_date"]) < _dt(c["created_at"]) <= AS_OF, c["compensation_id"]
-        if c["kind"] in {"refund", "replacement"}:
-            # Devolver ou trocar exige produto entregue; cupom pode compensar um atraso ainda em curso.
+        if c["kind"] in {"refund", "replacement", "partial_refund"}:
+            # Devolver, trocar ou dar desconto exige produto entregue; cupom pode compensar um atraso
+            # ainda em curso, e reenvio pode ser de um pedido que nunca chegou.
             assert "delivered" in evs and _dt(c["created_at"]) > evs["delivered"], c["compensation_id"]
+        if c["kind"] in {"refund", "replacement", "reshipment"}:
             assert Decimal(c["amount"]) == Decimal(order["order_value"]), c["compensation_id"]
+        if c["kind"] == "partial_refund":
+            assert Decimal("0") < Decimal(c["amount"]) < Decimal(order["order_value"]), c["compensation_id"]
 
 
 def test_promise_only_in_text_has_no_record(d):
@@ -163,7 +167,8 @@ def test_promise_only_in_text_has_no_record(d):
 def test_registered_outcomes_are_linked_to_their_ticket(d):
     registered = {row["conversation_id"] for row in d["conversations"]
                   if row["outcome"] not in ("none", "coupon_promised_only")}
-    linked = [c for c in d["compensations"] if c["ticket_id"]]
+    with_conversation = {m["ticket_id"] for m in d["ticket_messages"]}
+    linked = [c for c in d["compensations"] if c["ticket_id"] in with_conversation]
     assert len(linked) == len(registered)
 
 
@@ -180,3 +185,25 @@ def test_conversation_turns_follow_the_ticket(d):
         times = [_dt(tickets[tid]["created_at"])] + [_dt(m["created_at"]) for m in turns]
         assert times == sorted(times) and times[-1] <= AS_OF
         assert {m["author"] for m in turns} <= {"customer", "agent"}
+
+
+# ------------------------------------------------------------------ compensações sem devolução (D39)
+def test_non_return_compensations_have_honest_and_fraud_patterns(d):
+    """Cada padrão precisa de um caso honesto e um suspeito, senão a regra da Etapa 7 não é avaliável."""
+    by_customer = defaultdict(Counter)
+    for c in d["compensations"]:
+        if c["status"] == "approved":
+            by_customer[c["customer_id"]][c["kind"]] += 1
+    for kind in ("partial_refund", "reshipment"):
+        counts = [k[kind] for k in by_customer.values() if k[kind]]
+        assert 1 in counts, f"falta caso honesto de {kind}"
+        assert max(counts) >= 3, f"falta padrão repetido de {kind}"
+
+
+def test_not_received_pattern_contradicts_the_tracking(d):
+    """No padrão "não recebi", o rastreio mostra entrega; no extravio honesto, nunca entregou."""
+    reshipped = [c for c in d["compensations"] if c["kind"] == "reshipment"]
+    per_customer = Counter(c["customer_id"] for c in reshipped)
+    for c in reshipped:
+        delivered = "delivered" in {e["status"] for e in d["events"][c["order_id"]]}
+        assert delivered == (per_customer[c["customer_id"]] >= 3), c["compensation_id"]

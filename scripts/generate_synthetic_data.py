@@ -369,6 +369,8 @@ def _customer_history(batches, customers, orders, tickets, ok_units, pb_units) -
 
     for n, msg in enumerate(_read_source("customer_messages.csv"), start=1):
         mid = msg["message_id"]
+        if mid.startswith("N"):   # reservadas aos casos de compensação sem devolução (D39)
+            continue
         pool = [o for o in hist if not o["legacy"]
                 and (msg["product"] == "any" or o["product"] == msg["product"])]
         if mid == "R16":
@@ -421,6 +423,113 @@ def _customer_history(batches, customers, orders, tickets, ok_units, pb_units) -
     compensations.sort(key=lambda c: c["compensation_id"])
     return {"units": tab25 + tab26, "compensations": compensations, "ticket_messages": ticket_messages,
             "timelines": {o["order_id"]: o["tl"] for o in hist}}
+
+
+def _non_return_cases(customers, orders, tickets, ok_units, history) -> dict:
+    """Reembolso parcial e reenvio por extravio (D39): casos honestos e padrões de fraude.
+
+    Gerador PRÓPRIO (SEED + 5), chamado depois do histórico: nada do que já existia muda.
+    * honestos: um reembolso parcial por arranhão; um pedido extraviado de verdade (rastreio
+      parado, nunca entregue) e reenviado.
+    * "não recebi": vários reenvios de pedidos que o rastreio mostra ENTREGUES.
+    * "desconto e fico com ele": vários reembolsos parciais em pouco tempo.
+    """
+    rng = random.Random(SEED + 5)
+    messages = {m["message_id"]: m for m in _read_source("customer_messages.csv") if m["message_id"].startswith("N")}
+    tab_pool = [u for u in history["units"] if u["batch_id"] == "LOTE-2026-TAB" and not u["order_id"]]
+    pools = {"earbuds": [u for u in ok_units if not u["order_id"]], "tablet26": tab_pool}
+    comps, timelines, made = [], {}, []
+
+    def add_order(cid, sale, purchased, tl):
+        product, batch_id, _, _ = SALES[sale]
+        info = HIST_PRODUCTS[product]
+        oid = f"ORD-7{len(made) + 1:04d}"
+        orders.append(_order(oid, cid, info["product_id"], batch_id, info["price"], _status_at(tl),
+                             rng.choices(CARRIERS, CARRIER_WEIGHTS)[0], purchased))
+        unit = pools[sale].pop()
+        unit["order_id"] = oid
+        timelines[oid] = tl
+        o = {"order_id": oid, "customer_id": cid, "product": product, "value": info["price"], "tl": tl,
+             "serial": unit["serial_number"]}
+        made.append(o)
+        return o
+
+    def delivered_order(cid, sale, days_ago):
+        purchased = AS_OF - timedelta(days=days_ago, hours=rng.randint(0, 10))
+        delivered = purchased + timedelta(days=rng.randint(2, 4), hours=rng.randint(0, 8))
+        tl = {"posted": purchased + timedelta(days=1, hours=rng.randint(0, 6)),
+              "estimated": (purchased + timedelta(days=6)).replace(hour=18, minute=0),
+              "delivered": delivered, "failed_attempt": False}
+        return add_order(cid, sale, purchased, tl)
+
+    def compensate(o, kind, amount, created, reason, ticket_id=""):
+        comps.append({
+            "compensation_id": f"COMP-NR-{len(comps) + 1:03d}", "customer_id": o["customer_id"],
+            "order_id": o["order_id"], "ticket_id": ticket_id, "kind": kind, "amount": amount,
+            "status": "approved", "decided_by": f"human:atendente-0{rng.randint(1, 4)}", "rule_id": "",
+            "reason": reason, "created_at": _ts(min(created, AS_OF - timedelta(hours=1))),
+        })
+
+    def ticket(o, mid, created):
+        msg = messages[mid]
+        thread = f"cust-thread-nr-{mid.lower()}"
+        tid = _uid("ticket", thread)
+        text = (msg["text"].replace("{pedido}", o["order_id"])
+                .replace("{produto}", HIST_PRODUCTS[o["product"]]["label"]))
+        tickets.append({
+            "ticket_id": tid, "thread_id": thread, "customer_id": o["customer_id"], "order_id": o["order_id"],
+            "serial_number": "", "channel": msg["channel"], "message_text": text, "intent": msg["intent"],
+            "sentiment_score": float(msg["sentiment_score"]), "sentiment_label": msg["sentiment_label"],
+            "is_health_risk": False, "batch_flagged": False, "priority_score": 0,
+            "autonomy_status": "human_in_the_loop", "created_at": _ts(created),
+        })
+        return tid
+
+    def customer(key, first, last, n):
+        cid = _uid("customer", f"cust-nr-{key}")
+        customers.append(_customer(cid, f"{first} {last}", f"{first}.{last}.nr{n:02d}@example.com".lower(),
+                                   f"+5511976{n:06d}"))
+        return cid
+
+    # Honesto: um reembolso parcial por arranhão (fica com o tablet)
+    cid = customer("parcial-honesto", "Renata", "Moura", 1)
+    for days in (60, 45):
+        delivered_order(cid, "earbuds", days)
+    o = delivered_order(cid, "tablet26", 30)
+    t = ticket(o, "N03", o["tl"]["delivered"] + timedelta(days=1, hours=3))
+    compensate(o, "partial_refund", "150.00", o["tl"]["delivered"] + timedelta(days=3), "Arranhão na lateral; cliente ficou com o produto.", t)
+
+    # Honesto: extravio de verdade (rastreio parado, nunca entregue) e reenvio
+    cid = customer("extravio-honesto", "Sergio", "Prado", 2)
+    delivered_order(cid, "earbuds", 50)
+    purchased = AS_OF - timedelta(days=25, hours=5)
+    lost = add_order(cid, "earbuds", purchased, {
+        "posted": purchased + timedelta(days=1, hours=2),
+        "estimated": (purchased + timedelta(days=6)).replace(hour=18, minute=0),
+        "delivered": None, "failed_attempt": False})
+    t = ticket(lost, "N05", lost["tl"]["estimated"] + timedelta(days=10))
+    compensate(lost, "reshipment", lost["value"], lost["tl"]["estimated"] + timedelta(days=11),
+               "Transportadora confirmou extravio; reenvio sem custo.", t)
+
+    # Padrão "não recebi": 3 reenvios em 2 meses, todos com entrega registrada no rastreio
+    cid = customer("nao-recebi", "Kleber", "Santana", 3)
+    claims = [delivered_order(cid, "earbuds", d) for d in (70, 48, 30, 12)]
+    for o, mid in zip(claims[1:], ("N01", "N02", None)):
+        when = o["tl"]["delivered"] + timedelta(days=1, hours=rng.randint(1, 8))
+        t = ticket(o, mid, when) if mid else ""
+        compensate(o, "reshipment", o["value"], when + timedelta(days=2),
+                   "Cliente alegou não ter recebido; reenvio aprovado.", t)
+
+    # Padrão "desconto e fico com ele": 3 reembolsos parciais em 2 meses
+    cid = customer("desconto", "Patricia", "Leal", 4)
+    buys = [delivered_order(cid, "earbuds", d) for d in (80, 60, 40, 20)]
+    for o, mid in zip(buys[1:], ("N04", None, None)):
+        when = o["tl"]["delivered"] + timedelta(days=1, hours=rng.randint(1, 8))
+        t = ticket(o, mid, when) if mid else ""
+        compensate(o, "partial_refund", "25.00", when + timedelta(days=1),
+                   "Avaria leve alegada; cliente ficou com o produto.", t)
+
+    return {"compensations": comps, "timelines": timelines}
 
 
 def _nominal_timeline(rng, order: dict) -> dict:
@@ -714,6 +823,9 @@ def generate(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, int]:
 
     # -------------------------------------------- histórico de clientes (D38)
     history = _customer_history(batches, customers, orders, tickets, ok_units, pb_units)
+    non_return = _non_return_cases(customers, orders, tickets, ok_units, history)
+    history["compensations"] += non_return["compensations"]
+    history["timelines"].update(non_return["timelines"])
     shipments = _shipment_events(orders, history["timelines"])
 
     tickets.sort(key=lambda t: t["created_at"])

@@ -343,10 +343,11 @@ class ProductionEvent(Base):
 # SQLEnum, para não repetir a divergência 10 (enum gravado pelo nome).
 # -----------------------------------------------------------------------------
 class Compensation(Base):
-    """Compensação concedida ou negada a um cliente: reembolso, troca ou cupom.
+    """Compensação concedida ou negada a um cliente.
 
     É a fonte da verdade da taxa de devolução e das regras de velocidade e teto
-    diário (7.2). `kind` ∈ {refund, replacement, coupon}; `status` ∈ {pending,
+    diário (7.2). `kind` ∈ {refund, replacement, coupon, partial_refund,
+    reshipment}; os dois últimos não são devolução (D39). `status` ∈ {pending,
     approved, rejected}. `decided_by` diz quem decidiu ("human:<id>" ou "auto")
     e `rule_id`, a regra aplicada quando houver.
     """

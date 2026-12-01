@@ -38,3 +38,11 @@ COMP-00036,13142513-2a89-5951-934f-5140ac56c395,ORD-60060,,refund,599.00,approve
 COMP-00037,1cceea49-2948-5811-8cdb-facfc93a36e8,ORD-60117,d40cd9a5-49eb-58f1-9364-b75c4bd060c6,replacement,89.90,approved,human:atendente-04,,Conversa C01.,2026-11-11T08:11:00+00:00
 COMP-00038,e5fc9974-5b03-5b16-af2b-b9aa8cdc7e10,ORD-60044,7c374dd3-ddf5-5022-9b73-ffdc886e636e,replacement,1499.00,rejected,human:atendente-01,,Conversa C04.,2026-10-17T20:01:00+00:00
 COMP-00039,718e5827-dad0-536f-b8ea-22d3fc904a93,ORD-60094,,replacement,89.90,approved,human:atendente-02,,Registro anterior citado pelo cliente.,2026-10-06T21:01:00+00:00
+COMP-NR-001,a517449a-094c-5139-9d7d-982bd4aa48d7,ORD-70003,9a632ed6-371f-56c1-837a-ecff6117a9c3,partial_refund,150.00,approved,human:atendente-04,,Arranhão na lateral; cliente ficou com o produto.,2026-10-27T00:00:00+00:00
+COMP-NR-002,918766fb-567f-54df-bf5e-dc9e849080dc,ORD-70005,e0bb65a0-25bd-5008-8074-dfa00f45f751,reshipment,89.90,approved,human:atendente-03,,Transportadora confirmou extravio; reenvio sem custo.,2026-11-11T18:00:00+00:00
+COMP-NR-003,8d2bc85b-666b-5318-a7a0-da0a3320bf09,ORD-70007,7ef33a7b-773d-5c99-8dfe-1a60189c5325,reshipment,89.90,approved,human:atendente-01,,Cliente alegou não ter recebido; reenvio aprovado.,2026-10-10T05:00:00+00:00
+COMP-NR-004,8d2bc85b-666b-5318-a7a0-da0a3320bf09,ORD-70008,0b634b0f-0d9d-5b39-8d6a-4e5148b5ab57,reshipment,89.90,approved,human:atendente-03,,Cliente alegou não ter recebido; reenvio aprovado.,2026-10-26T01:00:00+00:00
+COMP-NR-005,8d2bc85b-666b-5318-a7a0-da0a3320bf09,ORD-70009,,reshipment,89.90,approved,human:atendente-04,,Cliente alegou não ter recebido; reenvio aprovado.,2026-11-15T05:00:00+00:00
+COMP-NR-006,f08de741-baa4-5b20-934b-d693a3c5e23a,ORD-70011,bdc4dc1e-2c06-5971-bb9f-66c16ed88a37,partial_refund,25.00,approved,human:atendente-02,,Avaria leve alegada; cliente ficou com o produto.,2026-09-27T03:00:00+00:00
+COMP-NR-007,f08de741-baa4-5b20-934b-d693a3c5e23a,ORD-70012,,partial_refund,25.00,approved,human:atendente-04,,Avaria leve alegada; cliente ficou com o produto.,2026-10-16T11:00:00+00:00
+COMP-NR-008,f08de741-baa4-5b20-934b-d693a3c5e23a,ORD-70013,,partial_refund,25.00,approved,human:atendente-02,,Avaria leve alegada; cliente ficou com o produto.,2026-11-06T09:00:00+00:00

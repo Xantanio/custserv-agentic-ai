@@ -1142,3 +1142,53 @@ SHP-ORD-60128-01,ORD-60128,posted,2026-09-25T02:45:00+00:00,TransVale - CD Cajam
 SHP-ORD-60128-02,ORD-60128,in_transit,2026-09-25T12:45:00+00:00,TransVale - em rota,
 SHP-ORD-60128-03,ORD-60128,out_for_delivery,2026-09-28T17:45:00+00:00,TransVale - saiu para entrega,
 SHP-ORD-60128-04,ORD-60128,delivered,2026-09-28T21:45:00+00:00,Entregue ao destinatário,
+SHP-ORD-70001-01,ORD-70001,posted,2026-09-21T23:00:00+00:00,RotaSul - CD Cajamar/SP,2026-09-26T18:00:00+00:00
+SHP-ORD-70001-02,ORD-70001,in_transit,2026-09-22T09:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70001-03,ORD-70001,out_for_delivery,2026-09-22T21:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70001-04,ORD-70001,delivered,2026-09-23T01:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70002-01,ORD-70002,posted,2026-10-06T22:00:00+00:00,RotaSul - CD Cajamar/SP,2026-10-11T18:00:00+00:00
+SHP-ORD-70002-02,ORD-70002,in_transit,2026-10-07T08:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70002-03,ORD-70002,out_for_delivery,2026-10-08T23:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70002-04,ORD-70002,delivered,2026-10-09T03:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70003-01,ORD-70003,posted,2026-10-22T00:00:00+00:00,RotaSul - CD Cajamar/SP,2026-10-27T18:00:00+00:00
+SHP-ORD-70003-02,ORD-70003,in_transit,2026-10-22T10:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70003-03,ORD-70003,out_for_delivery,2026-10-23T20:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70003-04,ORD-70003,delivered,2026-10-24T00:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70004-01,ORD-70004,posted,2026-10-01T20:00:00+00:00,RotaSul - CD Cajamar/SP,2026-10-06T18:00:00+00:00
+SHP-ORD-70004-02,ORD-70004,in_transit,2026-10-02T06:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70004-03,ORD-70004,out_for_delivery,2026-10-02T17:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70004-04,ORD-70004,delivered,2026-10-02T21:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70005-01,ORD-70005,posted,2026-10-26T21:00:00+00:00,RotaSul - CD Cajamar/SP,2026-10-31T18:00:00+00:00
+SHP-ORD-70005-02,ORD-70005,in_transit,2026-10-27T07:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70006-01,ORD-70006,posted,2026-09-11T21:00:00+00:00,RotaSul - CD Cajamar/SP,2026-09-16T18:00:00+00:00
+SHP-ORD-70006-02,ORD-70006,in_transit,2026-09-12T07:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70006-03,ORD-70006,out_for_delivery,2026-09-12T13:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70006-04,ORD-70006,delivered,2026-09-12T17:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70007-01,ORD-70007,posted,2026-10-03T23:00:00+00:00,TransVale - CD Cajamar/SP,2026-10-08T18:00:00+00:00
+SHP-ORD-70007-02,ORD-70007,in_transit,2026-10-04T09:00:00+00:00,TransVale - em rota,
+SHP-ORD-70007-03,ORD-70007,out_for_delivery,2026-10-06T20:00:00+00:00,TransVale - saiu para entrega,
+SHP-ORD-70007-04,ORD-70007,delivered,2026-10-07T00:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70008-01,ORD-70008,posted,2026-10-21T22:00:00+00:00,RotaSul - CD Cajamar/SP,2026-10-26T18:00:00+00:00
+SHP-ORD-70008-02,ORD-70008,in_transit,2026-10-22T08:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70008-03,ORD-70008,out_for_delivery,2026-10-22T17:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70008-04,ORD-70008,delivered,2026-10-22T21:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70009-01,ORD-70009,posted,2026-11-08T23:00:00+00:00,TransVale - CD Cajamar/SP,2026-11-13T18:00:00+00:00
+SHP-ORD-70009-02,ORD-70009,in_transit,2026-11-09T09:00:00+00:00,TransVale - em rota,
+SHP-ORD-70009-03,ORD-70009,out_for_delivery,2026-11-11T21:00:00+00:00,TransVale - saiu para entrega,
+SHP-ORD-70009-04,ORD-70009,delivered,2026-11-12T01:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70010-01,ORD-70010,posted,2026-09-02T04:00:00+00:00,ExpressoNorte - CD Cajamar/SP,2026-09-06T18:00:00+00:00
+SHP-ORD-70010-02,ORD-70010,in_transit,2026-09-02T14:00:00+00:00,ExpressoNorte - em rota,
+SHP-ORD-70010-03,ORD-70010,out_for_delivery,2026-09-04T00:00:00+00:00,ExpressoNorte - saiu para entrega,
+SHP-ORD-70010-04,ORD-70010,delivered,2026-09-04T04:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70011-01,ORD-70011,posted,2026-09-21T23:00:00+00:00,TransVale - CD Cajamar/SP,2026-09-26T18:00:00+00:00
+SHP-ORD-70011-02,ORD-70011,in_transit,2026-09-22T09:00:00+00:00,TransVale - em rota,
+SHP-ORD-70011-03,ORD-70011,out_for_delivery,2026-09-24T21:00:00+00:00,TransVale - saiu para entrega,
+SHP-ORD-70011-04,ORD-70011,delivered,2026-09-25T01:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70012-01,ORD-70012,posted,2026-10-12T04:00:00+00:00,TransVale - CD Cajamar/SP,2026-10-17T18:00:00+00:00
+SHP-ORD-70012-02,ORD-70012,in_transit,2026-10-12T14:00:00+00:00,TransVale - em rota,
+SHP-ORD-70012-03,ORD-70012,out_for_delivery,2026-10-14T00:00:00+00:00,TransVale - saiu para entrega,
+SHP-ORD-70012-04,ORD-70012,delivered,2026-10-14T04:00:00+00:00,Entregue ao destinatário,
+SHP-ORD-70013-01,ORD-70013,posted,2026-11-01T02:00:00+00:00,RotaSul - CD Cajamar/SP,2026-11-05T18:00:00+00:00
+SHP-ORD-70013-02,ORD-70013,in_transit,2026-11-01T12:00:00+00:00,RotaSul - em rota,
+SHP-ORD-70013-03,ORD-70013,out_for_delivery,2026-11-04T00:00:00+00:00,RotaSul - saiu para entrega,
+SHP-ORD-70013-04,ORD-70013,delivered,2026-11-04T04:00:00+00:00,Entregue ao destinatário,

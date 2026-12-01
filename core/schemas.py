@@ -99,6 +99,8 @@ class CustomerMetrics(BaseSchema):
     spend_last_6m: Decimal = Field(..., description="Valor líquido dos pedidos dos últimos 6 meses")
     returns_count: int = Field(..., ge=0, description="Reembolsos e trocas aprovados (cupom não conta)")
     return_rate: float = Field(..., ge=0.0, le=1.0, description="returns_count / delivered_orders")
+    partial_refunds_count: int = Field(default=0, ge=0, description="Reembolsos parciais aprovados (fica com o produto; D39)")
+    reshipments_count: int = Field(default=0, ge=0, description="Reenvios por extravio aprovados (\"não recebi\"; D39)")
     tier: CustomerTier
     tier_rule_id: str
 

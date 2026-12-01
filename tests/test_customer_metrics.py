@@ -123,6 +123,21 @@ def test_return_rate_uses_delivered_orders_as_base():
     assert metrics(orders, [comp("A", "refund")]).return_rate == 1.0
 
 
+def test_partial_refund_reduces_spend_but_is_not_a_return():
+    """D39: dinheiro de volta conta no gasto líquido; o produto não voltou, então não é devolução."""
+    orders = [order("OLD", "10.00", OLD), order("A", "1499.00", 30), order("B", "599.00", 10)]
+    m = metrics(orders, [comp("A", "partial_refund", amount="150.00")])
+    assert m.spend_last_6m == Decimal("1948.00") and m.tier == CustomerTier.REGULAR
+    assert m.returns_count == 0 and m.partial_refunds_count == 1
+
+
+def test_reshipment_is_counted_apart_and_keeps_spend():
+    orders = [order(o, "89.90", 20) for o in "ABCD"]
+    m = metrics(orders, [comp(o, "reshipment", amount="89.90") for o in "ABC"])
+    assert m.reshipments_count == 3 and m.returns_count == 0 and m.return_rate == 0.0
+    assert m.lifetime_value == Decimal("359.60")
+
+
 def test_fraud_rule_needs_a_minimum_sample():
     """1 pedido e 1 troca por defeito = 100%, mas não é indício: amostra pequena demais."""
     assert not is_return_rate_suspicious(metrics([order("A", "89.90", 20)], [comp("A", "replacement")]))
