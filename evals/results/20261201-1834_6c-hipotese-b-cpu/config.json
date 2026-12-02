@@ -1,0 +1,33 @@
+{
+  "started_at_utc": "20261201-1834",
+  "git_commit": "0737830",
+  "systems": [
+    "baseline",
+    "agent"
+  ],
+  "scenarios": [
+    "c1_linha_l2",
+    "c2_fornecedor_texto"
+  ],
+  "n": 5,
+  "agent": {
+    "model_version": "ollama:qwen3:4b-instruct",
+    "num_ctx": 4096,
+    "temperature": 0.0,
+    "reasoning": null,
+    "prompt_version": "investigator.prompt.v2",
+    "toolset_version": "investigator.tools.v4",
+    "tools": [
+      "check_batch_failure_rate",
+      "defect_rate_by",
+      "compare_factory_batches",
+      "production_log",
+      "search_symptoms",
+      "sample_defect_complaints"
+    ],
+    "timeout_seconds": 900.0
+  },
+  "baseline": "baseline:fisher-holm-v1",
+  "hardware": "Notebook i5-1145G7, só CPU (modo C, D30); Ollama em contêiner",
+  "sleep_prevention": "indisponível (não Windows; use systemd-inhibit no Linux)"
+}
